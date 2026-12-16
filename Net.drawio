@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="페이지-1" id="3O0cqjD1yp2zzHyDfJt2">
-    <mxGraphModel dx="1040" dy="1737" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1198" dy="1822" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -112,8 +112,8 @@
         <mxCell id="YA8MsTxdN1ofVGaqcYYh-32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="veth_gw4" vertex="1">
           <mxGeometry height="20" width="60" x="371" as="geometry" />
         </mxCell>
-        <mxCell id="r2Q68Symml1Qycj_yvNC-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;div&gt;UTXO 형식&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
-          <mxGeometry height="150" width="341" x="30" y="-350" as="geometry" />
+        <mxCell id="r2Q68Symml1Qycj_yvNC-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;div&gt;UTXO 형식&lt;/div&gt;&lt;div&gt;지갑주소, 값, utxoid, 상대sig, 인풋utxoid&lt;/div&gt;&lt;div&gt;거래생성 시 상대sig를 넣고 상대가 쓰려면 본인거로 인증&lt;/div&gt;&lt;div&gt;sig텍스트는 &quot;Block Chain in Linux&quot;라는 텍스트로&lt;/div&gt;&lt;div&gt;만약 id가 coinbase면 검증X&lt;/div&gt;&lt;div&gt;이 id는 거래당하나있고&lt;/div&gt;&lt;div&gt;수수료지급, 초기거래 용&lt;/div&gt;" vertex="1">
+          <mxGeometry height="150" width="341" y="-350" as="geometry" />
         </mxCell>
         <mxCell id="024p0AKRP3iSWLFol47z-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="port 1: 주소 초기화&lt;div&gt;DNS에서 받은 주소 초기화&lt;/div&gt;&lt;div&gt;port 2: 거래받고 UTXO 생성&lt;/div&gt;&lt;div&gt;port 3:블록전파&lt;/div&gt;" vertex="1">
           <mxGeometry height="40" width="115" x="705" y="90" as="geometry" />
