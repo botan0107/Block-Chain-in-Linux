@@ -40,20 +40,4 @@ int main(){
 		addr.node3_addr=std::string(botan::buffer+80,8);
 		addr.User_addr=std::string(botan::buffer+88,8);
 	}
-	int opt;
-	UTXO utxo;
-	std::cout<<"UTXOset: 1\nmakeTransaction: 2\nBlockchainStatus: 3\n";
-	std::cout<<"enter: ";
-	std::cin>>opt;
-	switch(opt){
-		case 1:
-			
-			break;
-		case 2:
-			break;
-		case 3:
-			break;
-		default:
-			break;
 	}
-}
