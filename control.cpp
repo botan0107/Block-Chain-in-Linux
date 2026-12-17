@@ -6,7 +6,7 @@
 #include <vector>
 std::string Get_addr(int i);
 std::string hash256(std::string str);
-class UTXO{
+class UTXO{ ////////////////////////utxo를 만들자마자 넣으면 X따로 거래 묶고 검증후 해야함 내가 직접 구조체 만들거임 html 같은
 public:
     std::string address;
     int value;
