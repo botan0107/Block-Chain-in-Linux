@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="페이지-1" id="3O0cqjD1yp2zzHyDfJt2">
-    <mxGraphModel dx="1198" dy="1822" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="928" dy="1675" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -133,8 +133,8 @@
         <mxCell id="024p0AKRP3iSWLFol47z-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="DNS" vertex="1">
           <mxGeometry height="20" width="60" x="220" y="-75" as="geometry" />
         </mxCell>
-        <mxCell id="024p0AKRP3iSWLFol47z-14" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;span style=&quot;font-size: 36px;&quot;&gt;control.cpp로 거래생성 및 중개&lt;/span&gt;" vertex="1">
-          <mxGeometry height="80" width="300" x="740" y="-110" as="geometry" />
+        <mxCell id="024p0AKRP3iSWLFol47z-14" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 18px;&quot;&gt;control.cpp로 거래생성 및 중개&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;컨트롤은 각 노드 모든 파일 가지고 있음&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="80" width="300" x="741" y="-110" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
