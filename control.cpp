@@ -4,6 +4,7 @@
 #include <cstring>
 #include <fstream>
 #include <vector>
+#include "strt"
 std::string Get_addr(int i);
 std::string hash256(std::string str);
 class UTXO{ ////////////////////////utxo를 만들자마자 넣으면 X따로 거래 묶고 검증후 해야함 내가 직접 구조체 만들거임 html 같은
@@ -25,9 +26,11 @@ public:
 
 int main(){
   	int opt;
+	strt st;
+	int idx=0;
 	char empty_sig[256]={0};
 	std::vector <UTXO*> utxo_ls;
-	std::string tmp1, tmp2,tmp3;
+	std::string tmp;
 	utxo_ls.push_back(new UTXO(Get_addr(1),100,empty_sig,"")); //지갑주소 coinbase면 서명검증X
 	std::cout<<"UTXOset: 1\nmakeTransaction: 2\nBlockchainStatus: 3\n";
 	std::cout<<"enter: ";
@@ -43,24 +46,18 @@ int main(){
 		case 2:{
 			
 			std::cout<<"wallet adress: ";
-			std::cin>> tmp1;
+			std::cin>> tmp;
+			st.add_str(std::to_string(idx)+"WalletAddress",tmp);
+			
 			std::cout<<"value: ";
-			std::cin>> tmp2;
-			std::cout<<"INPUT UTXO ID: ";
-			std::cin>>tmp3;
-			int n=0;
-			for(int i=1;i<5;i++){
-				if(tmp1==Get_addr(i)){
-					n=i;
-					break;
-				}
-			}
-			char sig_i[256];
-			std::ifstream in("./node"+std::to_string(n)+"/sig", std::ios::binary);
-			if (!in)
-				exit(0);
-			in.read(sig_i, 256);
-			utxo_ls.push_back(new UTXO(tmp1,std::stoi(tmp2),sig_i,tmp3));
+			std::cin>> tmp;
+			st.add_int(std::to_string(idx)+"Value",std::stoi(tmp));
+			st.add_str("UtxoId",hash256(st.retriv_s(std::to_string(idx)+"WalletAddress")+std::to_string(st.retriv_i(std::to_string(idx)+"Value")))
+			std::cout<<"InputUtxoId: ";
+			std::cin>>tmp;
+			st.add_str(std::to_string(idx)+"InputUtxoId");
+			std::ifstream in("./node"+, std::ios::binary);
+			
 			break;
 		}
 		case 3:{
