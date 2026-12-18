@@ -17,7 +17,7 @@ ip link set veth_gw5 master ISP
 ip link set veth_1 netns node1
 ip link set veth_2 netns node2
 ip link set veth_3 netns node3
-ip link set veth_4 netns User
+ip link set veth_4 netns node4
 ip link set DNS netns DNSnode
 ip netns exec node1 ip link set veth_1 up
 ip netns exec node2 ip link set veth_2 up
