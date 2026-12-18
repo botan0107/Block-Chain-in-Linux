@@ -9,7 +9,7 @@
 #include <cstdlib>
 
 std::string Get_addr(int i);
-std::string hash256(std::string str);
+std::string sha32(std::string str);
 class UTXO{ ////////////////////////utxo를 만들자마자 넣으면 X따로 거래 묶고 검증후 해야함 내가 직접 구조체 만들거임 html 같은
 public:
     std::string address;
@@ -20,7 +20,7 @@ public:
 	UTXO(std::string addr,int v,unsigned char* sig_i,std::string In_ID){
 		address=addr;
 		value=v;
-		UTXO_ID=(hash256(address+std::to_string(value))).substr(0,8);	
+		UTXO_ID=(sha32(address+std::to_string(value))).substr(0,8);	
 		std::memcpy(sig,sig_i,256);
 		IN_UTXO_ID=In_ID;
 	}
@@ -60,7 +60,7 @@ int main(){
 			std::cout<<"value: ";
 			std::cin>> tmp;
 			st.add_int(std::to_string(idx)+"Value",std::stoi(tmp));
-			st.add_str(std::to_string(idx)+"UtxoId", hash256(st.retriv_s(std::to_string(idx) + "WalletAddress") + std::to_string(st.retriv_i(std::to_string(idx) + "Value"))));
+			st.add_str(std::to_string(idx)+"UtxoId", sha32(st.retriv_s(std::to_string(idx) + "WalletAddress") + std::to_string(st.retriv_i(std::to_string(idx) + "Value"))));
 			std::cout<<"InputUtxoId: ";
 			std::cin>>tmp;
 			st.add_str(std::to_string(idx)+"InputUtxoId",tmp);
@@ -81,13 +81,13 @@ int main(){
 	}
 }
 }
-std::string hash256(std::string str){
+std::string sha32(std::string str){
 	std::string cmd="echo \""+str+"\" | openssl dgst -sha256";
 		FILE * f=popen(cmd.c_str(),"r");
 		char buffer[100];
 		fgets(buffer,sizeof(buffer),f);
 		pclose(f);
-		return std::string(buffer+17,64);
+		return std::string(buffer+17,64).substr(0,8);
 }
 std::string Get_addr(int i){
 	std::string cmd="cat node"+std::to_string(i)+"/addr";
