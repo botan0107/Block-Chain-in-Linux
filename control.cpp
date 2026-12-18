@@ -20,7 +20,7 @@ public:
 	UTXO(std::string addr,int v,unsigned char* sig_i,std::string In_ID){
 		address=addr;
 		value=v;
-		UTXO_ID=hash256(address+std::to_string(value));	
+		UTXO_ID=(hash256(address+std::to_string(value))).substr(0,8);	
 		std::memcpy(sig,sig_i,256);
 		IN_UTXO_ID=In_ID;
 	}
@@ -43,7 +43,7 @@ int main(){
 		case 1:{
 			for(int i=0;i<utxo_ls.size();i++){
 				std::cout<<"\nutxo_ls["<<i<<"]\n\t";
-				std::cout<<"UTXO ID "<<utxo_ls[i]->UTXO_ID<<"\n\tINPUT UTXO ID "<<utxo_ls[i]->IN_UTXO_ID<<"\n\taddress "<<utxo_ls[i]->address<<"\n\tvalue "<<utxo_ls[i]->value;
+				std::cout<<"UTXO ID "<<utxo_ls[i]->UTXO_ID<<"\n\tINPUT UTXO ID "<<utxo_ls[i]->IN_UTXO_ID<<"\n\taddress "<<utxo_ls[i]->address<<"\n\tvalue "<<utxo_ls[i]->value<<"\n\n";
 			}
 			break;
 		}
@@ -72,16 +72,7 @@ int main(){
 			break;
 		}
 		case 3:{
-			std::cout<<"wallet_addr: "<<st.retriv_s("0WalletAddress")<<"\nValue: "<<st.retriv_i("0Value")<<"\nUtxiId: "<<st.retriv_s("0UtxoId")<<"\nInputUtxoId: "<<st.retriv_s("0InputUtxoId");
-			std::ifstream in3("./node1/sig",std::ios::binary);
-			unsigned char arr[256];
-			unsigned char arr_r[256];
-			in3.read(reinterpret_cast<char *>(arr),256);
-			st.retriv_b("0Signature",arr_r);
-			if(std::memcmp(arr,arr_r,256)==0)
-				std::cout<<"\nsigOK";
-			else
-				std::cout<<"\nsigBAD";
+			std::cout<<st.dt;
 			break;
 		}
 		default:
