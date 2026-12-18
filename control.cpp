@@ -4,7 +4,7 @@
 #include <cstring>
 #include <fstream>
 #include <vector>
-#include "strt"
+#include "strt.hpp"
 #include <cstdio>
 #include <cstdlib>
 
