@@ -104,6 +104,11 @@ int main(){
 			break;
 		}
 		case 4:{
+			std::stringstream s(st.dt);
+			std::string tmp;
+			int i=0;
+			while(s>tmp)
+				i++;
 			break;
 		}
 		default:
