@@ -7,6 +7,7 @@
 #include "strt.hpp"
 #include <cstdio>
 #include <cstdlib>
+#include <sstream>
 
 std::string Get_addr(int i);
 std::string sha32(std::string str);
@@ -107,7 +108,7 @@ int main(){
 			std::stringstream s(st.dt);
 			std::string tmp;
 			int i=0;
-			while(s>tmp)
+			while(s>>tmp)
 				i++;
 			std::cout<<"\n\n최종: "<<i;
 			break;
