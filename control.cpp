@@ -10,7 +10,7 @@
 
 std::string Get_addr(int i);
 std::string sha32(std::string str);
-class UTXO{ ////////////////////////utxo를 만들자마자 넣으면 X따로 거래 묶고 검증후 해야함 내가 직접 구조체 만들거임 html 같은
+class UTXO{
 public:
     std::string address;
     int value;
@@ -31,12 +31,13 @@ int main(){
   	int opt;
 	strt st;
 	int idx=0;
+	botan::socket();
 	unsigned char empty_sig[256]={0};
 	std::vector <UTXO*> utxo_ls;
 	std::string tmp,tmp2;
 	utxo_ls.push_back(new UTXO(Get_addr(1),100,empty_sig,"")); //지갑주소 coinbase면 서명검증X
 	while(1){
-	std::cout<<"UTXOset: 1\nmakeTransaction: 2\nBlockchainStatus: 3\n";
+	std::cout<<"UTXOset: 1\nmakeTransaction: 2\nBroadcastTransaction: 3\nBlockchainStatus: 4\n";
 	std::cout<<"enter: ";
 	std::cin>>opt;
 	switch(opt){
@@ -72,7 +73,10 @@ int main(){
 			break;
 		}
 		case 3:{
-			std::cout<<st.dt;
+			botan::framing(
+			break;
+		}
+		case 4:{
 			break;
 		}
 		default:
