@@ -96,7 +96,7 @@ int main(){
 			break;
 		}
 		case 3:{
-			std::string payload="2 "+dt;
+			std::string payload="2 "+st.dt;
 			botan::framing(ifid,addr.node1_mac,"4a9eb73a18de",payload);
 			botan::framing(ifid,addr.node2_mac,"4a9eb73a18de",payload);
 			botan::framing(ifid,addr.node3_mac,"4a9eb73a18de",payload);
@@ -109,6 +109,7 @@ int main(){
 			int i=0;
 			while(s>tmp)
 				i++;
+			std::cout<<"\n\n최종: "<<i;
 			break;
 		}
 		default:
