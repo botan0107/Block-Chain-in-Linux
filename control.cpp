@@ -10,6 +10,18 @@
 
 std::string Get_addr(int i);
 std::string sha32(std::string str);
+class address{
+public:
+    std::string node1_mac=std::string(12,'\0');
+    std::string node2_mac=std::string(12,'\0');
+    std::string node3_mac=std::string(12,'\0');
+    std::string node4_mac=std::string(12,'\0');
+    std::string DNS_mac=std::string(12,'\0');
+    std::string node1_addr=std::string(8,'\0');
+    std::string node2_addr=std::string(8,'\0');
+    std::string node3_addr=std::string(8,'\0');
+    std::string node4_addr=std::string(8,'\0');
+};
 class UTXO{
 public:
     std::string address;
@@ -28,6 +40,19 @@ public:
 
 
 int main(){
+	std::ifstream file("./DNSnode/DNS_setting.txt");
+    std::string line;
+    int ifid=14;
+    address addr;
+    std::getline(file, addr.node1_mac);
+    std::getline(file, addr.node2_mac);
+    std::getline(file, addr.node3_mac);
+    std::getline(file, addr.node4_mac);
+    std::getline(file, addr.DNS_mac);
+    std::getline(file, addr.node1_addr);
+    std::getline(file, addr.node2_addr);
+    std::getline(file, addr.node3_addr);
+    std::getline(file, addr.node4_addr);
   	int opt;
 	strt st;
 	int idx=0;
@@ -73,7 +98,11 @@ int main(){
 			break;
 		}
 		case 3:{
-			botan::framing(
+			std::string payload="2 "+dt;
+			botan::framing(ifid,addr.node1_mac,"4a9eb73a18de",payload);
+			botan::framing(ifid,addr.node2_mac,"4a9eb73a18de",payload);
+			botan::framing(ifid,addr.node3_mac,"4a9eb73a18de",payload);
+			botan::framing(ifid,addr.node4_mac,"4a9eb73a18de",payload);
 			break;
 		}
 		case 4:{
