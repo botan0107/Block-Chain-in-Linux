@@ -59,8 +59,10 @@ int main(){
 			std::stringstream ss(st.dt);
 			std::string tmp;
 			int i=0;
-			while(ss>tmp)
+			while(ss>>tmp)
 				i++;
+			int tx_num=i/265;
+			
 		}
 		else if(port=='3'){
 		}
