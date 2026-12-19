@@ -16,7 +16,6 @@ public:
     std::string node2_mac=std::string(12,'\0');
     std::string node3_mac=std::string(12,'\0');
     std::string node4_mac=std::string(12,'\0');
-    std::string DNS_mac=std::string(12,'\0');
     std::string node1_addr=std::string(8,'\0');
     std::string node2_addr=std::string(8,'\0');
     std::string node3_addr=std::string(8,'\0');
@@ -48,7 +47,6 @@ int main(){
     std::getline(file, addr.node2_mac);
     std::getline(file, addr.node3_mac);
     std::getline(file, addr.node4_mac);
-    std::getline(file, addr.DNS_mac);
     std::getline(file, addr.node1_addr);
     std::getline(file, addr.node2_addr);
     std::getline(file, addr.node3_addr);
