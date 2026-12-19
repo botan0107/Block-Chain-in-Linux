@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="페이지-1" id="3O0cqjD1yp2zzHyDfJt2">
-    <mxGraphModel dx="981" dy="1704" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1212" dy="1830" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -85,9 +85,6 @@
         <mxCell id="YA8MsTxdN1ofVGaqcYYh-24" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="https://github.com/sunnycastle09/Blockchain-Vote-Simulation/blob/master/Blockchain%20Vote%20System.cpp" vertex="1">
           <mxGeometry height="70" width="265" x="590" y="630" as="geometry" />
         </mxCell>
-        <mxCell id="YA8MsTxdN1ofVGaqcYYh-28" edge="1" parent="1" source="YA8MsTxdN1ofVGaqcYYh-32" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="1dO94cmFdXCk1Cfdvt5q-39">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="YA8MsTxdN1ofVGaqcYYh-27" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="node4" vertex="1">
           <mxGeometry height="60" width="120" x="460" y="-160" as="geometry" />
         </mxCell>
@@ -110,7 +107,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="YA8MsTxdN1ofVGaqcYYh-32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="veth_gw4" vertex="1">
-          <mxGeometry height="20" width="60" x="371" as="geometry" />
+          <mxGeometry height="20" width="60" x="420" y="20" as="geometry" />
         </mxCell>
         <mxCell id="r2Q68Symml1Qycj_yvNC-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;div&gt;UTXO 형식&lt;/div&gt;&lt;div&gt;지갑주소, 값, utxoid, 상대sig, 인풋utxoid&lt;/div&gt;&lt;div&gt;거래생성 시 상대sig를 넣고 상대가 쓰려면 본인거로 인증&lt;/div&gt;&lt;div&gt;sig텍스트는 &quot;Block Chain in Linux&quot;라는 텍스트로&lt;/div&gt;&lt;div&gt;만약 id가 coinbase면 검증X&lt;/div&gt;&lt;div&gt;이 id는 거래당하나있고&lt;/div&gt;&lt;div&gt;수수료지급, 초기거래 용&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;utxo id는 sha256 앞 8글자만&amp;nbsp;&lt;/div&gt;" vertex="1">
           <mxGeometry height="150" width="341" y="-350" as="geometry" />
@@ -133,8 +130,20 @@
         <mxCell id="024p0AKRP3iSWLFol47z-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="DNS" vertex="1">
           <mxGeometry height="20" width="60" x="220" y="-75" as="geometry" />
         </mxCell>
-        <mxCell id="024p0AKRP3iSWLFol47z-14" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 18px;&quot;&gt;control.cpp로 거래생성 및 중개&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;컨트롤은 각 노드 모든 파일 가지고 있음&lt;/font&gt;&lt;/div&gt;" vertex="1">
+        <mxCell id="024p0AKRP3iSWLFol47z-14" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font style=&quot;font-size: 18px;&quot;&gt;control.cpp로 거래생성 및 중개&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;컨트롤은 각 노드 모든 파일 가지고 있음&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;&lt;br&gt;&lt;/font&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size: 18px;&quot;&gt;인터페이스인덱스는 DNS노드X&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;span style=&quot;font-size: 18px;&quot;&gt;하드코딩으로 저장&lt;/span&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="80" width="300" x="741" y="-110" as="geometry" />
+        </mxCell>
+        <mxCell id="9Kxa7KwyYVAdY4EsYxOB-1" parent="1" style="whiteSpace=wrap;html=1;" value="기본 네임스페이스&lt;div&gt;(control)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="120" x="340" y="-230" as="geometry" />
+        </mxCell>
+        <mxCell id="9Kxa7KwyYVAdY4EsYxOB-8" edge="1" parent="1" source="9Kxa7KwyYVAdY4EsYxOB-2" style="edgeStyle=orthogonalEdgeStyle;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Kxa7KwyYVAdY4EsYxOB-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Kxa7KwyYVAdY4EsYxOB-2" parent="1" style="whiteSpace=wrap;html=1;" value="veth_5" vertex="1">
+          <mxGeometry height="20" width="60" x="370" y="-170" as="geometry" />
+        </mxCell>
+        <mxCell id="9Kxa7KwyYVAdY4EsYxOB-6" parent="1" style="whiteSpace=wrap;html=1;" value="veth_gw6" vertex="1">
+          <mxGeometry height="20" width="70" x="365" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
