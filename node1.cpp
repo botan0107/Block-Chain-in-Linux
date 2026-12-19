@@ -4,18 +4,23 @@
 #include <fstream>
 #include <cstring>
 #include <vector>
+#include "strt.hpp"
+#include <sstream>
 
-std::string hash256(std::string str);
+std::string sha32(std::string str);
 class UTXO{
 public:
-    std::string address;	
+    std::string address;
     int value;
     std::string UTXO_ID;
-    std::string encrypto_sig;
-	UTXO(std::string addr,int v){
+    std::string IN_UTXO_ID;
+    unsigned char sig[256];
+	UTXO(std::string addr,int v,unsigned char* sig_i,std::string In_ID){
 		address=addr;
 		value=v;
-		UTXO_ID=hash256(address+std::to_string(value));		
+		UTXO_ID=(sha32(address+std::to_string(value))).substr(0,8);	
+		std::memcpy(sig,sig_i,256);
+		IN_UTXO_ID=In_ID;
 	}
 };
 
@@ -35,8 +40,9 @@ int main(){
 	botan::socket();
 	address addr;
 	char opt;
+	strt st;
 	while(1){
-		botan::recv();
+		int size=botan::recv();
 		port=botan::buffer[14];
 		if(port=='1'){
 			addr.node1_mac=std::string(botan::buffer+16,12);
@@ -49,7 +55,12 @@ int main(){
 			addr.node4_addr=std::string(botan::buffer+88,8);
 		}
 		else if(port=='2'){
-			
+			st.dt=std::string(botan::buffer+16,size - 16);
+			std::stringstream ss(st.dt);
+			std::string tmp;
+			int i=0;
+			while(ss>tmp)
+				i++;
 		}
 		else if(port=='3'){
 		}
@@ -61,11 +72,11 @@ int main(){
 	
 }
 
-std::string hash256(std::string str){
+std::string sha32(std::string str){
 	std::string cmd="echo \""+str+"\" | openssl dgst -sha256";
 		FILE * f=popen(cmd.c_str(),"r");
 		char buffer[100];
 		fgets(buffer,sizeof(buffer),f);
 		pclose(f);
-		return std::string(buffer+17,64);
+		return std::string(buffer+17,64).substr(0,8);
 }
