@@ -6,8 +6,8 @@
 #include <vector>
 #include "strt.hpp"
 #include <sstream>
+#include "Pow.hpp"
 
-std::string sha32(std::string str);
 class UTXO{
 public:
     std::string address;
@@ -18,7 +18,7 @@ public:
 	UTXO(std::string addr,int v,unsigned char* sig_i,std::string In_ID){
 		address=addr;
 		value=v;
-		UTXO_ID=(sha32(address+std::to_string(value))).substr(0,8);	
+		UTXO_ID=(botan::sha32(address+std::to_string(value))).substr(0,8);	
 		std::memcpy(sig,sig_i,256);
 		IN_UTXO_ID=In_ID;
 	}
@@ -35,7 +35,6 @@ public:
     std::string node3_addr=std::string(8,'\0');
     std::string node4_addr=std::string(8,'\0');
 };
-
 int main(){
 	botan::socket();
 	address addr;
@@ -62,7 +61,10 @@ int main(){
 			while(ss>>tmp)
 				i++;
 			int tx_num=i/265;
-			
+			botan::Header header;
+			header.timestamp = std::time(nullptr);
+			header.merkle_root=merkle_tree(st.dt);
+			botan::solve(header);
 		}
 		else if(port=='3'){
 		}
@@ -72,13 +74,4 @@ int main(){
 	}
 	botan::recv();
 	
-}
-
-std::string sha32(std::string str){
-	std::string cmd="echo \""+str+"\" | openssl dgst -sha256";
-		FILE * f=popen(cmd.c_str(),"r");
-		char buffer[100];
-		fgets(buffer,sizeof(buffer),f);
-		pclose(f);
-		return std::string(buffer+17,64).substr(0,8);
 }
