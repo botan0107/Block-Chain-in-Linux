@@ -1,3 +1,4 @@
+#pragma once
 #include "strt.hpp"
 #include <vector>
 #include <sstream>
