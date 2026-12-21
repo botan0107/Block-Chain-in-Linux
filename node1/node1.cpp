@@ -1,12 +1,13 @@
 #include <iostream>
-#include "botan.hpp"
+#include "../botan.hpp"
 #include <string>
 #include <fstream>
 #include <cstring>
 #include <vector>
-#include "strt.hpp"
+#include "../strt.hpp"
 #include <sstream>
-#include "Pow.hpp"
+#include "../PoW
+.hpp"
 #include <ctime>
 
 class UTXO{
