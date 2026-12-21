@@ -26,6 +26,7 @@ std::string sha32(std::string str){
 }
 class Header{
 public:
+	std::string hash;
 	unsigned char version[4]={0};
 	unsigned char prev_hash[32]={'0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0'};
 	unsigned char merkle_root[32];
@@ -61,7 +62,7 @@ void operator|(Header& other, int idx) {
     other.nonce[idx] += 1;
 }
 std::string solve(Header& other){
-	std::string hash;
+	std::string hash_;
 	std::ofstream out("Header.bin",std::ios::binary);
 	int i=0;
 	int j=0;//처음에는 nonce올리지 않기위함
@@ -91,12 +92,13 @@ std::string solve(Header& other){
 	char buffer[100];
 	fgets(buffer,sizeof(buffer),f);
 	pclose(f);
-	hash=std::string(buffer+21,64);
-	hash=sha256(hash);
-	std::string tmp=hash.substr(0,8);
+	hash_=std::string(buffer+21,64);
+	hash_=sha256(hash_);
+	std::string tmp=hash_.substr(0,8);
 	unsigned long tmp2=std::stoul(tmp,nullptr,16);
 	if(other.target_i>=tmp2){
-		return hash;
+		other.hash=hash_
+		return hash_;
 	}
 	else{
 		if(other.nonce[3]==0xff){ //다 돌아도 몾찾은 경우 
