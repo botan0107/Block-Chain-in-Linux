@@ -62,7 +62,7 @@ int main(){
 				i++;
 			int tx_num=i/265;
 			botan::Header header;
-			header.timestamp = std::time(nullptr);
+			header.init_timestamp(std::time(nullptr));
 			header.merkle_root=merkle_tree(st.dt);
 			botan::solve(header);
 		}
