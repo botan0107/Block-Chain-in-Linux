@@ -97,7 +97,7 @@ std::string solve(Header& other){
 	std::string tmp=hash_.substr(0,8);
 	unsigned long tmp2=std::stoul(tmp,nullptr,16);
 	if(other.target_i>=tmp2){
-		other.hash=hash_
+		other.hash=hash_;
 		return hash_;
 	}
 	else{
@@ -113,9 +113,10 @@ std::string solve(Header& other){
 	}
 }
 std::string merkle_tree(std::string dt_,int num){
-    strt.dt=dt_;
+	strt st;
+    st.dt=dt_;
     std::vector <std::string> TX;
-    std::stringstream s(strt.dt);
+    std::stringstream s(st.dt);
     std::string tmp1="";
     std::string tmp2="";
     for(int i=0;i<num;i++){
