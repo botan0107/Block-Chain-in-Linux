@@ -93,6 +93,9 @@ int main(){
 			unsigned char array[256];
 			in2.read(reinterpret_cast<char*>(array),256);
 			st.add_bin(std::to_string(idx)+"Signature",array,256);
+			std::cout<<"commission: ";
+			std::cin>>tmp;
+			st.add_int(std::to_string(idx)+"Commission",std::stoi(tmp));
 			idx++;
 			break;
 		}
