@@ -3,6 +3,7 @@
 #include <fstream>
 #include <string>
 int main(){
+  std::cout<<"start";
   botan::socket();
   std::ofstream o("packet.txt");
   std::cout<<"0";
