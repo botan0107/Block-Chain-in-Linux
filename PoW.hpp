@@ -147,10 +147,11 @@ std::string merkle_tree(std::string dt_,int num){
 	}
 	return TX[0];
 }
-}
+
 void hash_to_char(std::string a,unsigned char arr[32]){
 	for(int i=0;i<32;i++){
 		std::string tmp=std::string(a.data()+(i*2),2);
 		arr[i]=static_cast<unsigned char> (std::stoi(tmp,nullptr,16));
 	}
+}
 }
