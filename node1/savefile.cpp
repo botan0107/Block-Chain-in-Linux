@@ -6,8 +6,11 @@ int main(){
   botan::socket();
   std::ofstream o("packet.txt");
   while(1){
+    std::cout<<"1";
     int size=botan::recv();
+    std::cout<<"2";
     std::string tmp=std::string(reinterpret_cast<const char *>(botan::buffer+14),size-14);
+    std::cout<<"3"; 
     o<<tmp;
     o<<" | ";
   }
