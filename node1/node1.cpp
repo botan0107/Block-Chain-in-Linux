@@ -36,7 +36,7 @@ public:
     std::string node4_addr=std::string(8,'\0');
 };
 std::string get_cnt(){
-	std::ifstream in("packet.txt");
+	std::ifstream in("packet");
 	std::string tmp1, tmp2, tmp3;
 	while(1){
 		in>>tmp2;
@@ -45,8 +45,9 @@ std::string get_cnt(){
 			while(in>>tmp3){
 				tmp2+=tmp3+" ";
 			}
-			std::ofstream out("packet.txt");
+			std::ofstream out("packet");
 			out<<tmp2;
+			out.close();
 			return tmp1;
 		}
 		in>>tmp1;
@@ -59,7 +60,7 @@ int main(){
 	strt st;
 	while(1){
 		std::string p=get_cnt();
-		char port=p[0];
+		char port='1';
 		if(port=='1'){
 			std::cout<<p;
 			p=get_cnt();
