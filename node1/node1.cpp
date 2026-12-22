@@ -56,18 +56,17 @@ std::string get_cnt(){
 }
 int main(){
 	address addr;
-	char opt;
 	strt st;
 	while(1){
-		std::cout<<"0";
+		std::cout<<"0"<<std::flush;
 		std::string p=get_cnt();
-		std::cout<<"1";
+		std::cout<<"1"<<std::flush;
 		char port='1';
 		if(port=='1'){
-			std::cout<<"2";
+			std::cout<<"2"<<std::flush;
 			std::cout<<p;
 			p=get_cnt();
-			std::cout<<"3";
+			std::cout<<"3"<<std::flush;
 			std::cout<<p;
 			exit(0);
 		}
