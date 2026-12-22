@@ -106,7 +106,7 @@ std::string solve(Header& other){
 		return hash_;
 	}
 	else{
-		if(other.nonce[3]==0xff){ //다 돌아도 몾찾은 경우 
+		if(other.nonce[0]==0xff&&other.nonce[1]==0xff&&other.nonce[2]==0xff&&other.nonce[3]==0xff){ //다 돌아도 몾찾은 경우 
 			other.nonce[0]=0;
 			other.nonce[1]=0;
 			other.nonce[2]=0;
@@ -133,7 +133,9 @@ std::string merkle_tree(std::string dt_,int num){
         TX.push_back(tmp2);
         tmp2="";
 	}
-	int j;
+	int j=TX.size()/2;
+	for(int i=0;i<TX.size();i++)
+		TX[i]=sha256(TX[i]);
 	while(TX.size()!=1){
 		if((TX.size()%2)!=0){ //odd
 			TX.push_back(TX[TX.size()-1]);
