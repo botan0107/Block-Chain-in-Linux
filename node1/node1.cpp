@@ -59,11 +59,15 @@ int main(){
 	char opt;
 	strt st;
 	while(1){
+		std::cout<<"0";
 		std::string p=get_cnt();
+		std::cout<<"1";
 		char port='1';
 		if(port=='1'){
+			std::cout<<"2";
 			std::cout<<p;
 			p=get_cnt();
+			std::cout<<"3";
 			std::cout<<p;
 			exit(0);
 		}
