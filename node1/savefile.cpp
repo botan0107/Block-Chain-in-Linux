@@ -7,7 +7,6 @@ int main(){
   std::ofstream o("packet.txt");
   while(1){
     int size=botan::recv();
-    o<<"{\n";
     std::string tmp=std::string(reinterpret_cast<const char *>(botan::buffer+14),size-14);
     o<<tmp;
     o<<"\n}\n";
