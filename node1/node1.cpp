@@ -87,6 +87,7 @@ int main(){
 			while(ss>>tmp)
 				i++;
 			int tx_num=i/265;
+			std::cout<<"?";
 			if(tx_num<5)
 				continue;
 			header.init_timestamp(std::time(nullptr));
