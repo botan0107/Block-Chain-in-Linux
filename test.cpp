@@ -1,16 +1,8 @@
-#include <iostream>
 #include <fstream>
 std::string get_cnt() {
-	std::cout<<"0\n";
 	std::ifstream in("packet");
-	if(!in.is_open()){
-	 	std::cout<<"cannot open file\n";
-		return "";	
-	}
-	if(in.peek()==-1){
-	std::cout<<"no literal\n";
+	if(in.peek()==-1)
 		return "";
-  	}
 	std::string tmp1, tmp2, tmp3;
 	while (1) {
 		in >> tmp2;
@@ -27,7 +19,4 @@ std::string get_cnt() {
 		tmp1+=tmp2;
 		tmp1 += " ";
 	}
-}
-int main(){
-	std::cout<<get_cnt();
 }
