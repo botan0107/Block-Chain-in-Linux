@@ -101,6 +101,7 @@ int main(){
 		}
 		case 3:{
 			std::string payload="2 "+st.dt;
+			std::cout<<sizeof(payload);
 			botan::framing(ifid,addr.node1_mac,"4a9eb73a18de",payload);
 			botan::framing(ifid,addr.node2_mac,"4a9eb73a18de",payload);
 			botan::framing(ifid,addr.node3_mac,"4a9eb73a18de",payload);
