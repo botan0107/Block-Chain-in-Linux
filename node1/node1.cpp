@@ -43,17 +43,17 @@ int main(){
 		int size=botan::recv();
 		char port=botan::buffer[14];
 		if(port=='1'){
-			addr.node1_mac=std::string(botan::buffer+16,12);
-			addr.node2_mac=std::string(botan::buffer+28,12);
-			addr.node3_mac=std::string(botan::buffer+40,12);
-			addr.node4_mac=std::string(botan::buffer+52,12);
-			addr.node1_addr=std::string(botan::buffer+64,8);
-			addr.node2_addr=std::string(botan::buffer+72,8);
-			addr.node3_addr=std::string(botan::buffer+80,8);
-			addr.node4_addr=std::string(botan::buffer+88,8);
+			addr.node1_mac=std::string(reinterpret_cast<const char*>(botan::buffer+16),12);
+			addr.node2_mac=std::string(reinterpret_cast<const char*>(botan::buffer+28),12);
+			addr.node3_mac=std::string(reinterpret_cast<const char*>(botan::buffer+40),12);
+			addr.node4_mac=std::string(reinterpret_cast<const char*>(botan::buffer+52),12);
+			addr.node1_addr=std::string(reinterpret_cast<const char*>(botan::buffer+64),8);
+			addr.node2_addr=std::string(reinterpret_cast<const char*>(botan::buffer+72),8);
+			addr.node3_addr=std::string(reinterpret_cast<const char*>(botan::buffer+80),8);
+			addr.node4_addr=std::string(reinterpret_cast<const char*>(botan::buffer+88),8);
 		}
 		else if(port=='2'){
-			st.dt=std::string(botan::buffer+16,size - 16);
+			st.dt=std::string(reinterpret_cast<const char*>(botan::buffer+16),size - 16);
 			std::stringstream ss(st.dt);
 			std::string tmp="";
 			int i=0;
