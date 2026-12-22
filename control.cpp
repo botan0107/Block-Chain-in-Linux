@@ -58,7 +58,7 @@ int main(){
 	botan::socket();
 	unsigned char empty_sig[256]={0};
 	std::vector <UTXO*> utxo_ls;
-	std::string tmp,tmp2;
+	std::string tmp;
 	utxo_ls.push_back(new UTXO(Get_addr(1),100,empty_sig,"")); //지갑주소 coinbase면 서명검증X
 	while(1){
 		std::cout<<"UTXOset: 1\nmakeTransaction: 2\nBlockchainStatus: 3\n";
@@ -98,6 +98,7 @@ int main(){
 				st.add_int(std::to_string(idx)+"Commission",std::stoi(tmp));
 				idx++;
 				std::string payload="2 "+st.dt;
+				std::cout<<"control payload"<<payload; 
 				botan::framing(ifid,addr.node1_mac,"4a9eb73a18de",payload);
 				botan::framing(ifid,addr.node2_mac,"4a9eb73a18de",payload);
 				botan::framing(ifid,addr.node3_mac,"4a9eb73a18de",payload);
