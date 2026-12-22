@@ -62,6 +62,8 @@ int main(){
 		char port=p[0];
 		if(port=='1'){
 			std::cout<<p;
+			p=get_cnt();
+			std::cout<<p;
 			exit(0);
 		}
 		else if(port=='2'){
