@@ -1,9 +1,7 @@
 #include <iostream>
 #include "../botan.hpp"
 #include <string>
-#include <fstream>
 #include <cstring>
-#include <vector>
 #include "../strt.hpp"
 #include <sstream>
 #include "../PoW.hpp"
