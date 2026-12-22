@@ -6,8 +6,7 @@
 #include <vector>
 #include "../strt.hpp"
 #include <sstream>
-#include "../PoW
-.hpp"
+#include "../PoW.hpp"
 #include <ctime>
 
 class UTXO{
