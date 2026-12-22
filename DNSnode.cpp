@@ -18,7 +18,6 @@ int main(){
     std::ifstream file("./DNSnode/DNS_setting.txt");
     std::string line;
     int ifid=12;
-    std::cin>>ifid;
     address addr;
     std::getline(file, addr.node1_mac);
     std::getline(file, addr.node2_mac);
