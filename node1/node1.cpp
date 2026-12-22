@@ -6,6 +6,7 @@
 #include <sstream>
 #include "../PoW.hpp"
 #include <ctime>
+#include <fstream>
 
 class UTXO{
 public:
@@ -34,26 +35,37 @@ public:
     std::string node3_addr=std::string(8,'\0');
     std::string node4_addr=std::string(8,'\0');
 };
+std::string get_cnt(){
+	std::ifstream in("packet.txt");
+	std::string tmp1, tmp2, tmp3;
+	while(1){
+		in>>tmp2;
+		if(tmp2=="|"){
+			tmp2="";
+			while(in>>tmp3){
+				tmp2+=tmp3+" ";
+			}
+			std::ofstream out("packet.txt");
+			out<<tmp2;
+			return tmp1;
+		}
+		in>>tmp1;
+		tmp1+=" ";
+	}
+}
 int main(){
-	botan::socket();
 	address addr;
 	char opt;
 	strt st;
 	while(1){
-		int size=botan::recv();
-		char port=botan::buffer[14];
+		std::string p=get_cnt();
+		char port=p[0];
 		if(port=='1'){
-			addr.node1_mac=std::string(reinterpret_cast<const char*>(botan::buffer+16),12);
-			addr.node2_mac=std::string(reinterpret_cast<const char*>(botan::buffer+28),12);
-			addr.node3_mac=std::string(reinterpret_cast<const char*>(botan::buffer+40),12);
-			addr.node4_mac=std::string(reinterpret_cast<const char*>(botan::buffer+52),12);
-			addr.node1_addr=std::string(reinterpret_cast<const char*>(botan::buffer+64),8);
-			addr.node2_addr=std::string(reinterpret_cast<const char*>(botan::buffer+72),8);
-			addr.node3_addr=std::string(reinterpret_cast<const char*>(botan::buffer+80),8);
-			addr.node4_addr=std::string(reinterpret_cast<const char*>(botan::buffer+88),8);
+			std::cout<<p;
+			exit(0);
 		}
 		else if(port=='2'){
-			st.dt=std::string(reinterpret_cast<const char*>(botan::buffer+16),size - 16);
+			st.dt=ㅎㄷㅅ;
 			std::stringstream ss(st.dt);
 			std::string tmp="";
 			int i=0;
