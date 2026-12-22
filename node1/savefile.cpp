@@ -1,5 +1,5 @@
 #include <sstream>
-#include "botan.hpp"
+#include "../botan.hpp"
 #include <fstream>
 #include <string>
 int main(){
