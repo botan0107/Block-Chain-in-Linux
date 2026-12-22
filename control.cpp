@@ -102,6 +102,7 @@ int main(){
 				botan::framing(ifid,addr.node2_mac,"4a9eb73a18de",payload);
 				botan::framing(ifid,addr.node3_mac,"4a9eb73a18de",payload);
 				botan::framing(ifid,addr.node4_mac,"4a9eb73a18de",payload);
+				st.dt="";
 				break;
 			}
 			case 3:{
