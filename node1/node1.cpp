@@ -7,6 +7,7 @@
 #include "strt.hpp"
 #include <sstream>
 #include "Pow.hpp"
+#include <ctime>
 
 class UTXO{
 public:
@@ -42,7 +43,7 @@ int main(){
 	strt st;
 	while(1){
 		int size=botan::recv();
-		port=botan::buffer[14];
+		char=port=botan::buffer[14];
 		if(port=='1'){
 			addr.node1_mac=std::string(botan::buffer+16,12);
 			addr.node2_mac=std::string(botan::buffer+28,12);
@@ -56,15 +57,21 @@ int main(){
 		else if(port=='2'){
 			st.dt=std::string(botan::buffer+16,size - 16);
 			std::stringstream ss(st.dt);
-			std::string tmp;
+			std::string tmp="";
 			int i=0;
 			while(ss>>tmp)
 				i++;
 			int tx_num=i/265;
 			botan::Header header;
 			header.init_timestamp(std::time(nullptr));
-			header.merkle_root=merkle_tree(st.dt);
+			tmp=merkle_tree(st.dt,tx_num);
+			botan::hash_to_char(tmp,header.merkle_root);
+			header.init();
 			botan::solve(header);
+			std::cout<<"\n\nheader: ";
+			for(int c:header.header_b)
+				std::cout<<" "<<c;
+			exit(0);
 		}
 		else if(port=='3'){
 		}
