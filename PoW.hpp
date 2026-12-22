@@ -97,7 +97,7 @@ std::string solve(Header& other){
 	char buffer[100];
 	fgets(buffer,sizeof(buffer),f);
 	pclose(f);
-	hash_=std::string(buffer+21,64);
+	hash_=std::string(buffer+22,64);
 	hash_=sha256(hash_);
 	std::string tmp=hash_.substr(0,8);
 	unsigned long tmp2=std::stoul(tmp,nullptr,16);
