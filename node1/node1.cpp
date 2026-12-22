@@ -38,6 +38,8 @@ public:
 };
 std::string get_cnt() {
 	std::ifstream in("packet");
+	if(in.peek()==-1)
+		return "";
 	std::string tmp1, tmp2, tmp3;
 	while (1) {
 		in >> tmp2;
