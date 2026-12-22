@@ -28,7 +28,7 @@ class Header{
 public:
 	std::string hash;
 	unsigned char version[4]={0};
-	unsigned char prev_hash[32]={'0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0','0'};
+	unsigned char prev_hash[32]={0};
 	unsigned char merkle_root[32];
 	unsigned char timestamp[4];
 	unsigned char target[4]={0xff,0xff,0xdf,0x00};  //traget,nonce는 리틀엔디언 방식
@@ -55,6 +55,11 @@ public:
 		for(int i=0;i<4;i++){
 			int tmp=a<<8*(3-i);
 			timestamp[i]=tmp>>24;
+		}
+	}
+	void init_merkleroot(Header &other,std::string a){
+		for(int i=0;i<32;i++){
+			other.merkle_root[i]=a[i];
 		}
 	}
 };
@@ -142,4 +147,10 @@ std::string merkle_tree(std::string dt_,int num){
 	}
 	return TX[0];
 }
+}
+void hash_to_char(std::string a,unsigned char arr[32]){
+	for(int i=0;i<32;i++){
+		std::string tmp=std::string(a.data()+(i*2),2);
+		arr[i]=static_cast<unsigned char> (std::stoi(tmp,nullptr,16));
+	}
 }
