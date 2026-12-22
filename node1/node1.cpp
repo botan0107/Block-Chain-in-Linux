@@ -100,42 +100,8 @@ int main(){
 			std::cout<<"\n\nheader: ";
 			for(int c:header.header_b)
 				std::cout<<" "<<c;
-			std::cout << "\n\nhash: " << header.hash << '\n';
-			std::cout << "target_i: " << header.target_i << '\n';
-			
-			std::cout << "version:";
-			for (int c : header.version)
-		    	std::cout << " " << c;
-			std::cout << '\n';
-		
-			std::cout << "prev_hash:";
-			for (int c : header.prev_hash)
-		    	std::cout << " " << c;
-			std::cout << '\n';
-			std::cout << "merkle_root:";
-			for (int c : header.merkle_root)
-		    	std::cout << " " << c;
-			std::cout << '\n';
-			std::cout << "timestamp:";
-			for (int c : header.timestamp)
-		    	std::cout << " " << c;
-			std::cout << '\n';
-	
-			std::cout << "target:";
-			for (int c : header.target)
-			std::cout << " " << c;
-			std::cout << '\n';
-		
-			std::cout << "nonce:";
-			for (int c : header.nonce)
-		    	std::cout << " " << c;
-			std::cout << '\n';
-		
-			std::cout << "header_b:";
-			for (int c : header.header_b)
-	   			std::cout << " " << c;
-			std::cout << '\n';
 			exit(0);
+			//여기부터 하면됨 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 		}
 		else if(port=='3'){
 		}
