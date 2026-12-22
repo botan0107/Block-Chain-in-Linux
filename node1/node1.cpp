@@ -1,4 +1,5 @@
 #include <iostream>
+#include <unistd.h>
 #include "../botan.hpp"
 #include <string>
 #include <cstring>
@@ -60,6 +61,7 @@ int main(){
 	botan::Header header;
 	st.dt="";
 	while(1){
+		sleep(2);
 		std::string p="";
 		p=get_cnt();
 		if(p=="")
