@@ -41,6 +41,9 @@ std::string get_cnt() {
 	if(in.peek()==-1)
 		return "";
 	std::string tmp1, tmp2, tmp3;
+	tmp1="";
+	tmp2="";
+	tmp3="";
 	while (1) {
 		in >> tmp2;
 		if (tmp2 == "|") {
