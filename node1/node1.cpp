@@ -65,7 +65,7 @@ int main(){
 			exit(0);
 		}
 		else if(port=='2'){
-			st.dt=ㅎㄷㅅ;
+			//st.dt=??????;
 			std::stringstream ss(st.dt);
 			std::string tmp="";
 			int i=0;
