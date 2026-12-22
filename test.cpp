@@ -27,3 +27,6 @@ std::string get_cnt() {
 		tmp1 += " ";
 	}
 }
+int main(){
+	std::cout<<get_cnt();
+}
