@@ -29,6 +29,7 @@ int main(){
     std::getline(file, addr.node4_addr);
     botan::socket();
     std::string payload="1 "+addr.node1_mac+addr.node2_mac+addr.node3_mac+addr.node4_mac+addr.node1_addr+addr.node2_addr+addr.node3_addr+addr.node4_addr;
+    std::cout<<payload;
     botan::framing(ifid,addr.node1_mac,"1e119ed595af",payload);
     botan::close_socket();
 }
