@@ -112,6 +112,7 @@ std::string solve(Header& other){
 			other.nonce[2]=0;
 			other.nonce[3]=0;
 			other.init_timestamp(std::time(nullptr));
+			other.init();	
 			j=0;
 		}
 	}
