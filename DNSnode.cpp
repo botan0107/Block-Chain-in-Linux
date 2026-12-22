@@ -4,14 +4,14 @@
 #include "botan.hpp"
 class address{
 public:
-    std::string node1_mac=std::string(12,'\0');
-    std::string node2_mac=std::string(12,'\0');
-    std::string node3_mac=std::string(12,'\0');
-    std::string node4_mac=std::string(12,'\0');
-    std::string node1_addr=std::string(8,'\0');
-    std::string node2_addr=std::string(8,'\0');
-    std::string node3_addr=std::string(8,'\0');
-    std::string node4_addr=std::string(8,'\0');
+    std::string node1_mac;
+    std::string node2_mac;
+    std::string node3_mac; 
+    std::string node4_mac;
+    std::string node1_addr;
+    std::string node2_addr;
+    std::string node3_addr;
+    std::string node4_addr;
 };
 
 int main(){
@@ -19,14 +19,14 @@ int main(){
     std::string line;
     int ifid=12;
     address addr;
-    std::getline(file, addr.node1_mac);
-    std::getline(file, addr.node2_mac);
-    std::getline(file, addr.node3_mac);
-    std::getline(file, addr.node4_mac);
-    std::getline(file, addr.node1_addr);
-    std::getline(file, addr.node2_addr);
-    std::getline(file, addr.node3_addr);
-    std::getline(file, addr.node4_addr);
+    file>>addr.node1_mac;
+    file>>addr.node2_mac;
+    file>>addr.node3_mac;
+    file>>addr.node4_mac;
+    file>>addr.node1_addr;
+    file>>addr.node2_addr;
+    file>>addr.node3_addr;
+    file>>addr.node4_addr;
     botan::socket();
     std::string payload="1 "+addr.node1_mac+addr.node2_mac+addr.node3_mac+addr.node4_mac+addr.node1_addr+addr.node2_addr+addr.node3_addr+addr.node4_addr;
     std::cout<<payload;
