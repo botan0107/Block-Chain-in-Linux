@@ -63,12 +63,13 @@ int main(){
 	botan::Header header;
 	st.dt="";
 	while(1){
-		sleep(2);
+		usleep(200000);
 		std::string p="";
 		p=get_cnt();
 		if(p=="")
 			continue;
 		char port=p[0];
+		std::cout<<port<<"\n";
 		if(port=='1'){
 			addr.node1_mac=p.substr(2,12);
 			addr.node2_mac=p.substr(14,12);
@@ -87,9 +88,9 @@ int main(){
 			while(ss>>tmp)
 				i++;
 			int tx_num=i/265;
-			std::cout<<"?";
 			if(tx_num<5)
 				continue;
+			std::cout<<st.dt;
 			header.init_timestamp(std::time(nullptr));
 			tmp=botan::merkle_tree(st.dt,tx_num);
 			botan::hash_to_char(tmp,header.merkle_root);
@@ -137,8 +138,10 @@ int main(){
 		}
 		else if(port=='3'){
 		}
-		else
+		else{
+			std::cout<<"port error";
 			exit(0);
+		}	
 	
 	}
 }
