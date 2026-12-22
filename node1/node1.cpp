@@ -26,59 +26,65 @@ public:
 
 class address{
 public:
-    std::string node1_mac=std::string(12,'\0');
-    std::string node2_mac=std::string(12,'\0');
-    std::string node3_mac=std::string(12,'\0');
-    std::string node4_mac=std::string(12,'\0');
-    std::string node1_addr=std::string(8,'\0');
-    std::string node2_addr=std::string(8,'\0');
-    std::string node3_addr=std::string(8,'\0');
-    std::string node4_addr=std::string(8,'\0');
+    std::string node1_mac;
+    std::string node2_mac;
+    std::string node3_mac;
+    std::string node4_mac;
+    std::string node1_addr;
+    std::string node2_addr;
+    std::string node3_addr;
+    std::string node4_addr;
 };
-std::string get_cnt(){
+std::string get_cnt() {
 	std::ifstream in("packet");
 	std::string tmp1, tmp2, tmp3;
-	while(1){
-		in>>tmp2;
-		if(tmp2=="|"){
-			tmp2="";
-			while(in>>tmp3){
-				tmp2+=tmp3+" ";
+	while (1) {
+		in >> tmp2;
+		if (tmp2 == "|") {
+			tmp2 = "";
+			while (in >> tmp3) {
+				tmp2 += tmp3 + " ";
 			}
 			std::ofstream out("packet");
-			out<<tmp2;
+			out << tmp2;
 			out.close();
 			return tmp1;
 		}
-		in>>tmp1;
-		tmp1+=" ";
+		tmp1+=tmp2;
+		tmp1 += " ";
 	}
 }
 int main(){
 	address addr;
 	strt st;
+	botan::Header header;
+	st.dt="";
 	while(1){
-		std::cout<<"0"<<std::flush;
-		std::string p=get_cnt();
-		std::cout<<"1"<<std::flush;
-		char port='1';
+		std::string p="";
+		p=get_cnt();
+		if(p=="")
+			continue;
+		char port=p[0];
 		if(port=='1'){
-			std::cout<<"2"<<std::flush;
-			std::cout<<p;
-			p=get_cnt();
-			std::cout<<"3"<<std::flush;
-			std::cout<<p;
-			exit(0);
+			addr.node1_mac=p.substr(2,12);
+			addr.node2_mac=p.substr(14,12);
+			addr.node3_mac=p.substr(26,12);
+			addr.node4_mac=p.substr(38,12);
+			addr.node1_addr=p.substr(50,8);
+			addr.node2_addr=p.substr(58,8);
+			addr.node3_addr=p.substr(66,8);
+			addr.node4_addr=p.substr(74,8);
 		}
 		else if(port=='2'){
-			//st.dt=??????;
-			std::stringstream ss(st.dt);
 			std::string tmp="";
 			int i=0;
+			st.dt+=p.substr(2,p.size()-2)+" ";			
+			std::stringstream ss(st.dt);
 			while(ss>>tmp)
 				i++;
 			int tx_num=i/265;
-			botan::Header header;
+			if(tx_num<5)
+				continue;
 			header.init_timestamp(std::time(nullptr));
 			tmp=botan::merkle_tree(st.dt,tx_num);
 			botan::hash_to_char(tmp,header.merkle_root);
@@ -88,40 +94,40 @@ int main(){
 			for(int c:header.header_b)
 				std::cout<<" "<<c;
 			std::cout << "\n\nhash: " << header.hash << '\n';
-	std::cout << "target_i: " << header.target_i << '\n';
-
-	std::cout << "version:";
-	for (int c : header.version)
-    	std::cout << " " << c;
-	std::cout << '\n';
-
-	std::cout << "prev_hash:";
-	for (int c : header.prev_hash)
-    	std::cout << " " << c;
-	std::cout << '\n';
-	std::cout << "merkle_root:";
-	for (int c : header.merkle_root)
-    	std::cout << " " << c;
-	std::cout << '\n';
-	std::cout << "timestamp:";
-	for (int c : header.timestamp)
-    	std::cout << " " << c;
-	std::cout << '\n';
-
-	std::cout << "target:";
-	for (int c : header.target)
-   	 std::cout << " " << c;
-	std::cout << '\n';
-
-	std::cout << "nonce:";
-	for (int c : header.nonce)
-    	std::cout << " " << c;
-	std::cout << '\n';
-
-	std::cout << "header_b:";
-	for (int c : header.header_b)
-   		std::cout << " " << c;
-	std::cout << '\n';
+			std::cout << "target_i: " << header.target_i << '\n';
+			
+			std::cout << "version:";
+			for (int c : header.version)
+		    	std::cout << " " << c;
+			std::cout << '\n';
+		
+			std::cout << "prev_hash:";
+			for (int c : header.prev_hash)
+		    	std::cout << " " << c;
+			std::cout << '\n';
+			std::cout << "merkle_root:";
+			for (int c : header.merkle_root)
+		    	std::cout << " " << c;
+			std::cout << '\n';
+			std::cout << "timestamp:";
+			for (int c : header.timestamp)
+		    	std::cout << " " << c;
+			std::cout << '\n';
+	
+			std::cout << "target:";
+			for (int c : header.target)
+			std::cout << " " << c;
+			std::cout << '\n';
+		
+			std::cout << "nonce:";
+			for (int c : header.nonce)
+		    	std::cout << " " << c;
+			std::cout << '\n';
+		
+			std::cout << "header_b:";
+			for (int c : header.header_b)
+	   			std::cout << " " << c;
+			std::cout << '\n';
 			exit(0);
 		}
 		else if(port=='3'){
