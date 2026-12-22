@@ -51,7 +51,6 @@ int main(){
 			addr.node2_addr=std::string(reinterpret_cast<const char*>(botan::buffer+72),8);
 			addr.node3_addr=std::string(reinterpret_cast<const char*>(botan::buffer+80),8);
 			addr.node4_addr=std::string(reinterpret_cast<const char*>(botan::buffer+88),8);
-			std::cout<<"recidved";
 		}
 		else if(port=='2'){
 			st.dt=std::string(reinterpret_cast<const char*>(botan::buffer+16),size - 16);
