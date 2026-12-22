@@ -16,8 +16,6 @@ public:
 
 int main(){
     std::ifstream file("./DNSnode/DNS_setting.txt");
-    if(!file.is_open())
-        std::cout<<"here error";
     std::string line;
     int ifid=12;
     address addr;
