@@ -5,6 +5,7 @@
 int main(){
   botan::socket();
   std::ofstream o("packet.txt");
+  std::cout<<"0";
   while(1){
     std::cout<<"1";
     int size=botan::recv();
