@@ -88,12 +88,14 @@ int main(){
 				std::string coinbase="coinbase";
 				st.add_str("0InputUtxoId",coinbase);
 				st.add_bin("0Signature",empty_sig,256);
+				st.add_int("0Commission",0);
 				fst=0;
 			}
 			st.dt+=p.substr(2,p.size()-2)+" ";  ////////거래를 보내는 법좀 고안해봐  mtu떄매 제한있음
 			std::stringstream ss(st.dt);
 			while(ss>>tmp)
 				i++;
+			std::cout<<"st.dt: "<<st.dt<<"\n";
 			std::cout<<"i: "<<i<<"\n";
 			int tx_num=i/267;
 			std::cout<<"tx_num: "<<tx_num<<"\n";
