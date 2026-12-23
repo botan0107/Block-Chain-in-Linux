@@ -2,9 +2,7 @@
 #include "../botan.hpp"
 #include <fstream>
 #include <string>
-#include <cstdlib>
 int main(){
-  system("> packet");
   botan::socket();
   std::ofstream o("packet",std::ios::app);
   while(1){
