@@ -117,6 +117,8 @@ int main(){
 			bcast.add_bin("nonce",header.nonce,4);
 			bcast.add_bin("header_b",header.header_b,80);
 			bcast.add_str("hash",header.hash);
+			std::cout<<"st.dt: "<<st.dt<<"\n";
+			std::cout<<"bcast.dt: "<<bcast.dt<<"\n";
 		}
 		else if(port=='3'){
 			
