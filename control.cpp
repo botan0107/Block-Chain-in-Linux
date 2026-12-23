@@ -53,16 +53,7 @@ int main(){
   	file>>addr.node2_addr;
   	file>>addr.node3_addr;
   	file>>addr.node4_addr;
-	file.close;
-	std::cout<<addr.node1_mac<<"\n";
-	std::cout<<addr.node2_mac<<"\n";
-	std::cout<<addr.node3_mac<<"\n";
-	std::cout<<addr.node4_mac<<"\n";
-	std::cout<<addr.control_mac<<"\n";
-	std::cout<<addr.node1_addr<<"\n";
-	std::cout<<addr.node2_addr<<"\n";
-	std::cout<<addr.node3_addr<<"\n";
-	std::cout<<addr.node4_addr<<"\n";
+	file.close();
 	int opt;
 	strt st;
 	int idx=1;
