@@ -65,6 +65,7 @@ int main(){
 	strt st;
 	botan::Header header;
 	st.dt="";
+	unsigned char empty_sig[256]={0};
 	int fst=1;
 	while(1){
 		usleep(200000);
@@ -90,7 +91,9 @@ int main(){
 				st.add_str("0WalletAddress",addr.node1_addr);
 				st.add_int("0Value",10);
 				st.add_str("0UtxoId",botan::sha32(st.retriv_s("0WalletAddress")+std::to_string(st.retriv_i("0Value"))));
-				st.add_str("0InputUtxoId","cointbase");
+				std::string coinbase="coinbase";
+				st.add_str("0InputUtxoId",coinbase);
+				st.add_bin("0Signature",empty_sig,256);
 				fst=0;
 			}
 			st.dt+=p.substr(2,p.size()-2)+" ";  ////////거래를 보내는 법좀 고안해봐  mtu떄매 제한있음
@@ -98,7 +101,7 @@ int main(){
 			while(ss>>tmp)
 				i++;
 			int tx_num=i/265;
-			if(tx_num<5)
+			if(tx_num<4)
 				continue;
 			fst=1;
 			header.init_timestamp(std::time(nullptr));
