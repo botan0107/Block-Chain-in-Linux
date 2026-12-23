@@ -4,6 +4,7 @@
 #include <sstream>
 #include <ctime>
 #include <string>
+#include <cstring>
 #include <fstream>
 #include <cstdio>
 
