@@ -12,7 +12,6 @@ int main(){
     if(!(0==std::memcmp(mac,botan::buffer,6)))
    	 continue;
     std::string tmp=std::string(reinterpret_cast<const char *>(botan::buffer+14),size-14);
-    std::cout<<"packet: "<<tmp<<"\n";
     o<<tmp;
     o<<" | ";
     o.flush();
