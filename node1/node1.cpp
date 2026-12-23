@@ -93,9 +93,9 @@ int main(){
 			std::stringstream ss(st.dt);
 			while(ss>>tmp)
 				i++;
+			std::cout<"i: "<<<i<<"\n";
 			int tx_num=i/267;
 			std::cout<<"tx_num: "<<tx_num<<"\n";
-			std::cout<<"st.dt.size():"<<st.dt.size()<<"\n";
 			if(tx_num<4)
 				continue;
 			fst=1;
@@ -116,7 +116,6 @@ int main(){
 			bcast.add_bin("nonce",header.nonce,4);
 			bcast.add_bin("header_b",header.header_b,80);
 			bcast.add_str("hash",header.hash);
-			std::cout<<"st.dt: "<<st.dt<<"\n";
 			st.dt="";
 			//std::cout<<"bcast.dt: "<<bcast.dt<<"\n";
 		}
