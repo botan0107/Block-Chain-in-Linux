@@ -98,6 +98,8 @@ int main(){
 			}
 			st.dt+=p.substr(2,p.size()-2)+" ";  ////////거래를 보내는 법좀 고안해봐  mtu떄매 제한있음
 			std::stringstream ss(st.dt);
+			std::cout<<st.dt<<"\n";
+			usleep(7000000);
 			while(ss>>tmp)
 				i++;
 			int tx_num=i/265;
