@@ -54,7 +54,10 @@ std::string get_cnt() {
 	return "";
 }
 int main(){
+	botan::socket();
+	int ifid=4;
 	strt bcast;
+	strt chk;
 	address addr;
 	strt st;
 	botan::Header header;
@@ -124,10 +127,32 @@ int main(){
 			bcast.add_bin("nonce",header.nonce,4);
 			bcast.add_bin("header_b",header.header_b,80);
 			bcast.add_str("hash",header.hash);
+			std::string payload="3 "+bcast.dt;
+			//전파 전 들어온 port3 패킷 확인 후 실행
+			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
 			st.dt="";
-			std::cout<<"bcast.dt: "<<bcast.dt<<"\n";
 		}
 		else if(port=='3'){
+			unsigned char a[32];
+			unsigned char b[4];
+			unsigned char c[4];
+			int d=std::time(nullptr);
+			for(int i=0;i<4;i++){
+				int tmp=d<<8*(3-i);
+				c[i]=tmp>>24;
+			}
+			chk.dt=p.substr(2,p.size()-2);
+			chk.retriv_bin("timestamp",b);
+			if((b[0]!=c[0])||(b[1]!=c[1])||(b[2]!=c[2])){ //나머지 1바이트 다르면 오차 허용 X 약 0초~4분16초
+				chk.dt="";
+				continue;
+			}
+			if(!(chk.retriv_int("target_i")==header.target_i)){
+				chk.dt="";
+				continue;
+			}
 			
 		}
 		else{
