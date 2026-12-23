@@ -32,8 +32,8 @@ public:
 	unsigned char prev_hash[32]={0};
 	unsigned char merkle_root[32];
 	unsigned char timestamp[4];
-	unsigned char target[4]={0xff,0xff,0xdf,0x00};  //traget,nonce는 리틀엔디언 방식
-	unsigned int target_i=0x00dfffff;
+	unsigned char target[4]={0xff,0xff,0x5f,0x00};  //traget,nonce는 리틀엔디언 방식
+	unsigned int target_i=0x005fffff;
 	unsigned char nonce[4]={0};
 	unsigned char header_b[80];
 	void init(){
