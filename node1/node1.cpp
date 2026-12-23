@@ -117,7 +117,7 @@ int main(){
 			bcast.add_bin("nonce",header.nonce,4);
 			bcast.add_bin("header_b",header.header_b,80);
 			bcast.add_str("hash",header.hash);
-			st::cout<<"st.dt: "<<st.dt<<"\n";
+			std::cout<<"st.dt: "<<st.dt<<"\n";
 			st.dt="";
 			//std::cout<<"bcast.dt: "<<bcast.dt<<"\n";
 		}
