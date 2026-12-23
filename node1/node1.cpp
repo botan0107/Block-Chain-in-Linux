@@ -36,29 +36,22 @@ public:
     std::string node3_addr;
     std::string node4_addr;
 };
+std::streampos pos = 0;
 std::string get_cnt() {
 	std::ifstream in("packet");
-	if(in.peek()==-1)
-		return "";
-	std::string tmp1, tmp2, tmp3;
-	tmp1="";
-	tmp2="";
-	tmp3="";
-	while (1) {
-		in >> tmp2;
-		if (tmp2 == "|") {
-			tmp2 = "";
-			while (in >> tmp3) {
-				tmp2 += tmp3 + " ";
-			}
-			std::ofstream out("packet");
-			out << tmp2;
-			out.close();
-			return tmp1;
+	in.seekg(pos, std::ios::beg);
+	std::string tmp = "";
+	std::string a = "";
+	while (in >> tmp) {
+		if (!(tmp == "|")) {
+			a += tmp + " ";
 		}
-		tmp1+=tmp2;
-		tmp1 += " ";
+		else {
+			pos = in.tellg();
+			return a;
+		}
 	}
+	return "";
 }
 int main(){
 	address addr;
@@ -74,7 +67,6 @@ int main(){
 		if(p=="")
 			continue;
 		char port=p[0];
-		std::cout<<"port[0]: "<<port<<"\n";
 		if(port=='1'){
 			addr.node1_mac=p.substr(2,12);
 			addr.node2_mac=p.substr(14,12);
@@ -99,7 +91,6 @@ int main(){
 			}
 			st.dt+=p.substr(2,p.size()-2)+" ";  ////////거래를 보내는 법좀 고안해봐  mtu떄매 제한있음
 			std::stringstream ss(st.dt);
-			std::cout<<st.dt<<"\n";
 			usleep(7000000);
 			while(ss>>tmp)
 				i++;
@@ -115,6 +106,7 @@ int main(){
 			header.init();
 			botan::solve(header);
 			header.init();
+			std::cout<<"solved\n";
 			strt bcast;
 			bcast.add_bin("version",header.version,4);
 			bcast.add_bin("prev_hash",header.prev_hash,32);
