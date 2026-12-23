@@ -102,6 +102,7 @@ int main(){
 			while(ss>>tmp)
 				i++;
 			int tx_num=i/265;
+			std::cout<<"tx_num: "<<tx_num<<"\n";
 			std::cout<<"st.dt.size():"<<st.dt.size()<<"\n";
 			if(tx_num<4)
 				continue;
