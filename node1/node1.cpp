@@ -71,6 +71,7 @@ int main(){
 		usleep(200000);
 		std::string p="";
 		p=get_cnt();
+		std::cout<<"p: "<<p<<"\n";
 		if(p=="")
 			continue;
 		char port=p[0];
@@ -121,7 +122,7 @@ int main(){
 			bcast.add_bin("header_b",header.header_b,80);
 			bcast.add_str("hash",header.hash);
 			std::cout<<"st.dt: "<<st.dt<<"\n";
-			std::cout<<"bcast.dt: "<<bcast.dt<<"\n";
+			//std::cout<<"bcast.dt: "<<bcast.dt<<"\n";
 		}
 		else if(port=='3'){
 			
