@@ -4,7 +4,7 @@
 #include <string>
 int main(){
   botan::socket();
-  std::ofstream o("packet");
+  std::ofstream o("packet",std::ios::app);
   while(1){
     int size=botan::recv();
     std::string tmp=std::string(reinterpret_cast<const char *>(botan::buffer+14),size-14);
