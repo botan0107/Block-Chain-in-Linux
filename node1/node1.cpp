@@ -106,7 +106,6 @@ int main(){
 			if(tx_num<4)
 				continue;
 			fst=1;
-			header.clean();
 			header.init_timestamp(std::time(nullptr));
 			tmp=botan::merkle_tree(st.dt,tx_num);
 			botan::hash_to_char(tmp,header.merkle_root);
