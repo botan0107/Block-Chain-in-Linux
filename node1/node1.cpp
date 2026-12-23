@@ -54,6 +54,7 @@ std::string get_cnt() {
 	return "";
 }
 int main(){
+	strt bcast;
 	address addr;
 	strt st;
 	botan::Header header;
@@ -106,7 +107,6 @@ int main(){
 			botan::solve(header);
 			header.init();
 			std::cout<<"solved\n";
-			strt bcast;
 			bcast.add_bin("version",header.version,4);
 			bcast.add_bin("prev_hash",header.prev_hash,32);
 			bcast.add_bin("merkle_root",header.merkle_root,32);
@@ -116,6 +116,7 @@ int main(){
 			bcast.add_bin("nonce",header.nonce,4);
 			bcast.add_bin("header_b",header.header_b,80);
 			bcast.add_str("hash",header.hash);
+			std::cout<<"st.dt: "<<st.dt<<"\n";
 			st.dt="";
 			//std::cout<<"bcast.dt: "<<bcast.dt<<"\n";
 		}
