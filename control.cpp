@@ -54,7 +54,7 @@ int main(){
     std::getline(file, addr.node4_addr);
   	int opt;
 	strt st;
-	int idx=0;
+	int idx=1;
 	botan::socket();
 	unsigned char empty_sig[256]={0};
 	std::vector <UTXO*> utxo_ls;
