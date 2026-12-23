@@ -98,7 +98,6 @@ int main(){
 				st.add_int(std::to_string(idx)+"Commission",std::stoi(tmp));
 				idx++;
 				std::string payload="2 "+st.dt;
-				std::cout<<"control payload"<<payload; 
 				botan::framing(ifid,addr.node1_mac,"4a9eb73a18de",payload);
 				botan::framing(ifid,addr.node2_mac,"4a9eb73a18de",payload);
 				botan::framing(ifid,addr.node3_mac,"4a9eb73a18de",payload);
