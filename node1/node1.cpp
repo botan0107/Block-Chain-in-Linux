@@ -77,6 +77,12 @@ int main(){
 			addr.node2_addr=p.substr(58,8);
 			addr.node3_addr=p.substr(66,8);
 			addr.node4_addr=p.substr(74,8);
+			std::ofstream f("mac.txt");
+			f<<addr.node1_mac+"\n";
+			f<<addr.node2_mac+"\n";
+			f<<addr.node3_mac+"\n";
+			f<<addr.node4_mac+"\n";
+			f.close();
 		}
 		else if(port=='2'){
 			std::string tmp="";
