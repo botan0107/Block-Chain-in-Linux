@@ -8,6 +8,7 @@
 #include "../PoW.hpp"
 #include <ctime>
 #include <fstream>
+#include <cstdlib>
 
 class UTXO{
 public:
@@ -66,6 +67,7 @@ int main(){
 	botan::Header header;
 	st.dt="";
 	int fst=1;
+	system("> packet");
 	while(1){
 		usleep(200000);
 		std::string p="";
