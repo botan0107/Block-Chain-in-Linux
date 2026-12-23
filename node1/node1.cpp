@@ -74,7 +74,7 @@ int main(){
 		if(p=="")
 			continue;
 		char port=p[0];
-		std::cout<<"port[0]: "<<port[0]<<"\n";
+		std::cout<<"port[0]: "<<port<<"\n";
 		if(port=='1'){
 			addr.node1_mac=p.substr(2,12);
 			addr.node2_mac=p.substr(14,12);
