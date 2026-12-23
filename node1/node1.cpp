@@ -8,7 +8,6 @@
 #include "../PoW.hpp"
 #include <ctime>
 #include <fstream>
-#include <cstdlib>
 
 class UTXO{
 public:
