@@ -65,6 +65,7 @@ int main(){
 	strt st;
 	botan::Header header;
 	st.dt="";
+	int fst=1;
 	while(1){
 		usleep(200000);
 		std::string p="";
@@ -85,25 +86,40 @@ int main(){
 		else if(port=='2'){
 			std::string tmp="";
 			int i=0;
-			st.dt+=p.substr(2,p.size()-2)+" ";			
+			if(fst){ //coinbase 거래
+				st.add_str("0WalletAddress",addr.node1_addr);
+				st.add_int("0Value",10);
+				st.add_str("0UtxoId",botan::sha32(st.retriv_s("0WalletAddress")+std::to_string(st.retriv_i("0Value"))));
+				st.add_str("0InputUtxoId","cointbase");
+				fst=0;
+			}
+			st.dt+=p.substr(2,p.size()-2)+" ";  ////////거래를 보내는 법좀 고안해봐  mtu떄매 제한있음
 			std::stringstream ss(st.dt);
 			while(ss>>tmp)
 				i++;
 			int tx_num=i/265;
 			if(tx_num<5)
 				continue;
+			fst=1;
 			header.init_timestamp(std::time(nullptr));
 			tmp=botan::merkle_tree(st.dt,tx_num);
 			botan::hash_to_char(tmp,header.merkle_root);
 			header.init();
 			botan::solve(header);
-			std::cout<<"\n\nheader: ";
-			for(int c:header.header_b)
-				std::cout<<" "<<c;
-			exit(0);
-			//여기부터 하면됨 >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+			header.init();
+			strt bcast;
+			bcast.add_bin("version",header.version,4);
+			bcast.add_bin("prev_hash",header.prev_hash,32);
+			bcast.add_bin("merkle_root",header.merkle_root,32);
+			bcast.add_bin("timestamp",header.timestamp,4);
+			bcast.add_bin("target",header.target,4);
+			bcast.add_int("target_i",header.target_i);
+			bcast.add_bin("nonce",header.nonce,4);
+			bcast.add_bin("header_b",header.header_b,80);
+			bcast.add_str("hash",header.hash);
 		}
 		else if(port=='3'){
+			
 		}
 		else{
 			std::cout<<"port error";
