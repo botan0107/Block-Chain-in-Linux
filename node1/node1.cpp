@@ -102,9 +102,11 @@ int main(){
 			while(ss>>tmp)
 				i++;
 			int tx_num=i/265;
+			std::cout<<"st.dt.size():"<<st.dt.size()<<"\n";
 			if(tx_num<4)
 				continue;
 			fst=1;
+			header.clean();
 			header.init_timestamp(std::time(nullptr));
 			tmp=botan::merkle_tree(st.dt,tx_num);
 			botan::hash_to_char(tmp,header.merkle_root);
