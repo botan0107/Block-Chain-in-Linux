@@ -71,9 +71,9 @@ int main(){
 		usleep(200000);
 		std::string p="";
 		p=get_cnt();
-		std::cout<<"p: "<<p<<"\n";
 		if(p=="")
 			continue;
+		std::cout<<"p: "<<p<<"\n";
 		char port=p[0];
 		if(port=='1'){
 			addr.node1_mac=p.substr(2,12);
