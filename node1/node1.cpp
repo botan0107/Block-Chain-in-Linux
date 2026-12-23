@@ -93,7 +93,7 @@ int main(){
 			std::stringstream ss(st.dt);
 			while(ss>>tmp)
 				i++;
-			std::cout<"i: "<<i<<"\n";
+			std::cout<<"i: "<<i<<"\n";
 			int tx_num=i/267;
 			std::cout<<"tx_num: "<<tx_num<<"\n";
 			if(tx_num<4)
