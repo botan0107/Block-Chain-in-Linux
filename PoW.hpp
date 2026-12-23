@@ -127,7 +127,7 @@ std::string merkle_tree(std::string dt_,int num){
     std::string tmp1="";
     std::string tmp2="";
     for(int i=0;i<num;i++){
-        for(int j=0;j<265;j++){
+        for(int j=0;j<267;j++){
             s>>tmp1;
             tmp2+=tmp1;
         }
