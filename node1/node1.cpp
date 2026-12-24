@@ -104,7 +104,7 @@ int main(){
 			while(ss>>tmp)
 				i++;
 			int tx_num=i/267;
-			std::cout<<"\ni: "<<i<<"\n"<<std::flush;
+			std::cout<<"\ni: "<<i<<"\n";
 			if(tx_num<4)
 				continue;
 			fst=1;
