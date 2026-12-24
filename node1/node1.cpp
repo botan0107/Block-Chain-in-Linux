@@ -74,6 +74,7 @@ int main(){
 		char port=p[0];
 		if(port=='1'){
 			std::stringstream mac(p);
+			mac>>addr.node1_mac; //port먼저 소비
 			mac>>addr.node1_mac;
     		mac>>addr.node2_mac;
     		mac>>addr.node3_mac;
