@@ -17,7 +17,7 @@ public:
     std::string node4_addr;
 };
 int main(){
-	unsgined char node1mac[6]={0x7a,0xf4,0xb3,0x1d,0x27,0x8e};
+	unsigned char node1mac[6]={0x7a,0xf4,0xb3,0x1d,0x27,0x8e};
 	botan::socket();
 	address addr;
 	std::ofstream o("packet");
