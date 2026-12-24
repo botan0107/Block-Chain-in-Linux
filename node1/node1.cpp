@@ -72,7 +72,6 @@ int main(){
 		if(p=="")
 			continue;
 		char port=p[0];
-		std::cout<<"p: "<<p<<"\n";
 		if(port=='1'){
 			std::stringstream mac(p);
 			mac>>addr.node1_mac; //port먼저 소비
@@ -104,7 +103,7 @@ int main(){
 			while(ss>>tmp)
 				i++;
 			int tx_num=i/267;
-			std::cout<<"\ni: "<<i<<"\n";
+			std::cout<<std::dec<<"\ni: "<<i<<"\n";
 			if(tx_num<4)
 				continue;
 			fst=1;
@@ -114,7 +113,7 @@ int main(){
 			header.init();
 			botan::solve(header);
 			header.init();
-			std::cout<<"solved\n";
+			std::cout<<" solved\n";
 			bcast.add_bin("version",header.version,4);
 			bcast.add_bin("prev_hash",header.prev_hash,32);
 			bcast.add_bin("merkle_root",header.merkle_root,32);
@@ -125,8 +124,7 @@ int main(){
 			bcast.add_bin("header_b",header.header_b,80);
 			bcast.add_str("hash",header.hash);
 			std::string payload="3 "+bcast.dt;
-			std::cout<<"st.dt: "<<st.dt<<"\n";
-			std::cout<<"bcast.dt: "<<bcast.dt<<"\n";
+			std::cout<<std::dec<<"st.dt: "<<st.dt<<"\n";
 			//전파 전 들어온 port3 패킷 확인 후 실행
 			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
 			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
