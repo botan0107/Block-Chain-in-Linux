@@ -9,6 +9,13 @@
 #include <ctime>
 #include <fstream>
 
+std::ifstream i_f("packet");
+botan::socket();
+int ifid=4;
+strt bcast;
+address addr;
+strt st;
+botan::Header header;
 class UTXO{
 public:
     std::string address;
@@ -37,6 +44,47 @@ public:
     std::string node3_addr;
     std::string node4_addr;
 };
+std::string has_recv(){
+	std::string rt="";
+	std::string i_s;
+	while(i_f>>i_s){
+		if(i_s=="#"){
+			for(int i=0;i<267;i++){
+				i_f>>i_s;
+				rt+=i_s+" ";
+			}
+			return rt;
+		}	
+		return "";
+	}
+}
+strt ck_s;
+Header ck;
+int proof(std::string a,Header crt){
+	ck_s.dt=a;
+	ck_s.retriv_b("version",ck.version);
+	ck_s.retriv_b("prev_hash",ck.prev_hash);
+	ck_s.retriv_b("merkle_root",ck.merkle_root);
+	ck_s.retriv_b("timestamp",ck.timestamp);
+	ck_s.retriv_b("target",ck.target);
+	ck.target_i=ck_s.retriv_i("target_i");
+	ck_s.retriv_b("nonce",ck.nonce);
+	ck_s.retriv_b("header_b",ck.header_b);
+	ck.hash=ck_s.retriv_s("hash");
+	if(crt.prev_hash!=ck.prev_hash)		//이전해시
+		return 0;
+	unsigned int timen=time(nullptr);
+	unsigned int timem[4]={0};
+	for(int i=0;i<4;i++){      
+		unsigned int temp=timen<<8*(3-i);
+		timem[i]=temp>>24;
+	}
+	if(std::memcmp(ck.timestamp,timem,3)!=0)	//시간오차가 0초~4분15초 내 인지	
+		return 0;
+	if(ck.target_i!=crt.target_i)
+		return 0;
+	
+}
 std::streampos pos = 0;
 std::string get_cnt() {
 	std::ifstream in("packet");
@@ -55,13 +103,6 @@ std::string get_cnt() {
 	return "";
 }
 int main(){
-	botan::socket();
-	int ifid=4;
-	strt bcast;
-	strt chk;
-	address addr;
-	strt st;
-	botan::Header header;
 	st.dt="";
 	unsigned char empty_sig[256]={0};
 	int fst=1;
@@ -104,6 +145,8 @@ int main(){
 				i++;
 			int tx_num=i/267;
 			std::cout<<std::dec<<"\ni: "<<i<<"\n";
+			
+			
 			if(tx_num<4)
 				continue;
 			fst=1;
@@ -123,35 +166,43 @@ int main(){
 			bcast.add_bin("nonce",header.nonce,4);
 			bcast.add_bin("header_b",header.header_b,80);
 			bcast.add_str("hash",header.hash);
-			std::string payload="3 "+bcast.dt;
-			std::cout<<std::dec<<"st.dt: "<<st.dt<<"\n";
+			std::string payload="# "+bcast.dt;
 			//전파 전 들어온 port3 패킷 확인 후 실행
 			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
 			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
 			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
+			std::stringstream str(st.dt);
+			std::string sstr;
+			std::string TX_ls[5]={"","","","",""};
+			int q=-1;
+			while(str>>sstr){
+				if(sstr.substr(1,13)=="WalletAddress"){
+					q++;
+					TX_ls[q]+=sstr+" ";
+				}
+				else{
+					TX_ls[q]+=sstr+" ";
+				}
+			}
+			payload="#
+			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
+			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
+			
 			bcast.dt="";
 			st.dt="";
-		}
-		else if(port=='#'){
-			unsigned char a[32];
-			unsigned char b[4];
-			unsigned char c[4];
-			int d=std::time(nullptr);
-			for(int i=0;i<4;i++){
-				int tmp=d<<8*(3-i);
-				c[i]=tmp>>24;
-			}
-			chk.dt=p.substr(2,p.size()-2);
-			chk.retriv_b("timestamp",b);
-			if((b[0]!=c[0])||(b[1]!=c[1])||(b[2]!=c[2])){ //나머지 1바이트 다르면 오차 허용 X 약 0초~4분16초
-				chk.dt="";
-				continue;
-			}
-			if(!(chk.retriv_i("target_i")==header.target_i)){
-				chk.dt="";
-				continue;
-			}
-			
 		}
 		else{
 			std::cout<<"port error";
