@@ -13,15 +13,15 @@ std::string Get_addr(int i);
 std::string sha32(std::string str);
 class address{
 public:
-    std::string node1_mac=std::string(12,'\0');
-    std::string node2_mac=std::string(12,'\0');
-    std::string node3_mac=std::string(12,'\0');
-    std::string node4_mac=std::string(12,'\0');
-    std::string control_mac=std::string(12,'\0');
-    std::string node1_addr=std::string(8,'\0');
-    std::string node2_addr=std::string(8,'\0');
-    std::string node3_addr=std::string(8,'\0');
-    std::string node4_addr=std::string(8,'\0');
+    std::string node1_mac;
+    std::string node2_mac;
+    std::string node3_mac;
+    std::string node4_mac;
+    std::string control_mac;
+    std::string node1_addr;
+    std::string node2_addr;
+    std::string node3_addr;
+    std::string node4_addr;
 };
 class UTXO{
 public:
