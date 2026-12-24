@@ -31,6 +31,7 @@ public:
     std::string node2_mac;
     std::string node3_mac;
     std::string node4_mac;
+    std::string control_mac;
     std::string node1_addr;
     std::string node2_addr;
     std::string node3_addr;
@@ -72,20 +73,16 @@ int main(){
 			continue;
 		char port=p[0];
 		if(port=='1'){
-			addr.node1_mac=p.substr(2,12);
-			addr.node2_mac=p.substr(14,12);
-			addr.node3_mac=p.substr(26,12);
-			addr.node4_mac=p.substr(38,12);
-			addr.node1_addr=p.substr(50,8);
-			addr.node2_addr=p.substr(58,8);
-			addr.node3_addr=p.substr(66,8);
-			addr.node4_addr=p.substr(74,8);
-			std::ofstream f("mac.txt");
-			f<<addr.node1_mac+"\n";
-			f<<addr.node2_mac+"\n";
-			f<<addr.node3_mac+"\n";
-			f<<addr.node4_mac+"\n";
-			f.close();
+			std::stringstream mac(p);
+			mac>>addr.node1_mac;
+    		mac>>addr.node2_mac;
+    		mac>>addr.node3_mac;
+    		mac>>addr.node4_mac;
+    		mac>>addr.control_mac;
+    		mac>>addr.node1_addr;
+    		mac>>addr.node2_addr;
+    		mac>>addr.node3_addr;
+    		mac>>addr.node4_addr;
 		}
 		else if(port=='2'){
 			std::string tmp="";
