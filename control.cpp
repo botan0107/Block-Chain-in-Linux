@@ -99,7 +99,7 @@ int main(){
 				std::cin>>tmp;
 				st.add_int(std::to_string(idx)+"Commission",std::stoi(tmp));
 				idx++;
-				std::string payload="2 "+st.dt;
+				std::string payload="@ "+st.dt;
 				botan::framing(ifid,addr.node1_mac,"4a9eb73a18de",payload);
 				botan::framing(ifid,addr.node2_mac,"4a9eb73a18de",payload);
 				botan::framing(ifid,addr.node3_mac,"4a9eb73a18de",payload);
