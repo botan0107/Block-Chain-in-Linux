@@ -72,7 +72,7 @@ int main(){
 		if(p=="")
 			continue;
 		char port=p[0];
-		if(port=='1'){
+		if(port=='!'){
 			std::stringstream mac(p);
 			mac>>addr.node1_mac; //port먼저 소비
 			mac>>addr.node1_mac;
@@ -85,7 +85,7 @@ int main(){
     			mac>>addr.node3_addr;
     			mac>>addr.node4_addr;
 		}
-		else if(port=='2'){
+		else if(port=='@'){
 			std::string tmp="";
 			int i=0;
 			if(fst){ //coinbase 거래
@@ -132,7 +132,7 @@ int main(){
 			bcast.dt="";
 			st.dt="";
 		}
-		else if(port=='3'){
+		else if(port=='#'){
 			unsigned char a[32];
 			unsigned char b[4];
 			unsigned char c[4];
