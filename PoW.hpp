@@ -73,6 +73,7 @@ std::string solve(Header& other){
 	int i=0;
 	int j=0;//처음에는 nonce올리지 않기위함
 	while(1){
+	std::cout<<"\r"<<std::hex<<static_cast<int>(other.nonce[0])<<" "<<static_cast<int>(other.nonce[1])<<" "<<static_cast<int>(other.nonce[2])<<" "<<static_cast<int>(other.nonce[3])<<std::flush;
 	i=0;
 	for(unsigned char c:other.nonce){
 		if(j==0){
