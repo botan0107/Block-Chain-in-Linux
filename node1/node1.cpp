@@ -143,12 +143,12 @@ int main(){
 				c[i]=tmp>>24;
 			}
 			chk.dt=p.substr(2,p.size()-2);
-			chk.retriv_bin("timestamp",b);
+			chk.retriv_b("timestamp",b);
 			if((b[0]!=c[0])||(b[1]!=c[1])||(b[2]!=c[2])){ //나머지 1바이트 다르면 오차 허용 X 약 0초~4분16초
 				chk.dt="";
 				continue;
 			}
-			if(!(chk.retriv_int("target_i")==header.target_i)){
+			if(!(chk.retriv_i("target_i")==header.target_i)){
 				chk.dt="";
 				continue;
 			}
