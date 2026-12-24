@@ -17,6 +17,7 @@ public:
     std::string node2_mac=std::string(12,'\0');
     std::string node3_mac=std::string(12,'\0');
     std::string node4_mac=std::string(12,'\0');
+    std::string control_mac=std::string(12,'\0');
     std::string node1_addr=std::string(8,'\0');
     std::string node2_addr=std::string(8,'\0');
     std::string node3_addr=std::string(8,'\0');
@@ -41,18 +42,28 @@ public:
 
 int main(){
 	std::ifstream file("./DNSnode/DNS_setting.txt");
-    std::string line;
     int ifid=14;
     address addr;
-    std::getline(file, addr.node1_mac);
-    std::getline(file, addr.node2_mac);
-    std::getline(file, addr.node3_mac);
-    std::getline(file, addr.node4_mac);
-    std::getline(file, addr.node1_addr);
-    std::getline(file, addr.node2_addr);
-    std::getline(file, addr.node3_addr);
-    std::getline(file, addr.node4_addr);
-  	int opt;
+	file>>addr.node1_mac;
+	file>>addr.node2_mac;
+	file>>addr.node3_mac;
+	file>>addr.node4_mac;
+	file>>addr.control_mac;
+  	file>>addr.node1_addr;
+  	file>>addr.node2_addr;
+  	file>>addr.node3_addr;
+  	file>>addr.node4_addr;
+	file.close;
+	std::cout<<addr.node1_mac<<"\n";
+	std::cout<<addr.node2_mac<<"\n";
+	std::cout<<addr.node3_mac<<"\n";
+	std::cout<<addr.node4_mac<<"\n";
+	std::cout<<addr.control_mac<<"\n";
+	std::cout<<addr.node1_addr<<"\n";
+	std::cout<<addr.node2_addr<<"\n";
+	std::cout<<addr.node3_addr<<"\n";
+	std::cout<<addr.node4_addr<<"\n";
+	int opt;
 	strt st;
 	int idx=1;
 	botan::socket();
