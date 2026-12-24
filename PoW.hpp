@@ -52,9 +52,9 @@ public:
 				header_b[i]=nonce[i-76];
 		}
 	}
-	void init_timestamp(int a){
+	void init_timestamp(unsigned int a){
 		for(int i=0;i<4;i++){
-			int tmp=a<<8*(3-i);
+			unsigned int tmp=a<<8*(3-i);
 			timestamp[i]=tmp>>24;
 		}
 	}
