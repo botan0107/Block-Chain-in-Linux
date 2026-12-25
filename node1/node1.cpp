@@ -74,8 +74,8 @@ std::string get_block_body(std::string b_port){
 }
 strt ck_s;
 Header ck;
-int proof(std::string prf,Header crt){
-	ck_s.dt=prf;
+int proof(std::string hd_p,std::string bd_p,Header crt){
+	ck_s.dt=hd_p+bd_p;
 	ck_s.retriv_b("version",ck.version);
 	ck_s.retriv_b("prev_hash",ck.prev_hash);
 	ck_s.retriv_b("merkle_root",ck.merkle_root);
@@ -99,10 +99,34 @@ int proof(std::string prf,Header crt){
 		return 0;
 	//코인베이스 검사
 	unsigned char c;
+	std::stringstream coinbs(bd_p);
+	std::string t;
+	int i=0;
+	int txnum=0;
+	while(coinbs>>t){
+		txnum++;
+		if(t=="0WalletAddress")
+			i++;
+		if(t=="0Value")
+			i++;
+		if(t=="0UtxoId")
+			i++;
+		if(t=="0InputUtxoId")
+			i++;
+		if(t=="0Signature")
+			i++;
+		if(t=="0Commission")
+			i++;
+	}
+	if(i!=6)
+		return 0;
 	ck_s.retriv_b("0Signature",c);
 	if(!(((ck_s.retriv_s("0WalletAddress")==addr.node1_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node2_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node3_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node4_addr))&&(ck_s.retriv_i("0Value")==10)&&(ck_s.retriv_s("0UtxoId")==botan::sha32(ck_s.retriv_s("0WalletAddress")+std::to_string(ck_s.retriv_i("0Value"))))&&(ck_s.retriv_s("0InputUtxoId")=="coinbase")&&(std::memcmp(empty_sig,c,256)==0)&&(ck_s.retriv_i("0Commission")==0)))	
 		return 0;
-	
+	unsigned char merkleroot[32];
+	botan::hash_to_char(botan::merkle_tree(st.dt,txnum/267),merkleroot);
+	if(0!=std::memcpy(merkleroot,ck.merkle_root,32))
+		return 0;
 }
 std::streampos pos = 0;
 std::string get_cnt() {
@@ -121,7 +145,26 @@ std::string get_cnt() {
 	}
 	return "";
 }
+class UTXO{
+public:
+    std::string address="";
+    int value=0;
+    std::string UTXO_ID="";
+    std::string IN_UTXO_ID="";
+    unsigned char sig[256]={0};
+	int commission=0;
+	UTXO(std::string addr,int v,std::string In_ID,unsigned char* sig_i,int cms,int idx){
+		address=addr;
+		value=v;
+		UTXO_ID=sha32(address+std::to_string(value)+std::to_string(idx));	
+		std::memcpy(sig,sig_i,256);
+		IN_UTXO_ID=In_ID;
+		commission=cms;
+	}
+};
 int main(){
+	std::vector <UTXO*> utxo_ls;
+	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"",empty_sig,0,0));
 	int fst=1;
 	while(1){
 		usleep(100000);
@@ -165,7 +208,7 @@ int main(){
 			std::string hd=has_recv();
 			if(hd!=""){
 				std::string bd=get_block_body(hd.substr(0,8));
-				proof(hd+bd);
+				proof(hd,bd,header);
 			}
 			
 			if(tx_num<4)
