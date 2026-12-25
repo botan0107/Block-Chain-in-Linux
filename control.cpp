@@ -9,8 +9,22 @@
 #include <cstdlib>
 #include <sstream>
 
-std::string Get_addr(int i);
-std::string sha32(std::string str);
+std::string Get_addr(int i){
+	std::string cmd="cat node"+std::to_string(i)+"/addr";
+		FILE * f=popen(cmd.c_str(),"r");
+		char buffer[9];
+		fgets(buffer,sizeof(buffer),f);
+		pclose(f);
+		return std::string(buffer,8);
+}
+std::string sha32(std::string str){
+	std::string cmd="echo \""+str+"\" | openssl dgst -sha256";
+		FILE * f=popen(cmd.c_str(),"r");
+		char buffer[100];
+		fgets(buffer,sizeof(buffer),f);
+		pclose(f);
+		return std::string(buffer+17,64).substr(0,8);
+}
 class address{
 public:
     std::string node1_mac;
@@ -25,17 +39,19 @@ public:
 };
 class UTXO{
 public:
-    std::string address;
-    int value;
-    std::string UTXO_ID;
-    std::string IN_UTXO_ID;
-    unsigned char sig[256];
-	UTXO(std::string addr,int v,unsigned char* sig_i,std::string In_ID){
+    std::string address="";
+    int value=0;
+    std::string UTXO_ID="";
+    std::string IN_UTXO_ID="";
+    unsigned char sig[256]={0};
+	int commission=0;
+	UTXO(std::string addr,int v,std::string In_ID,unsigned char* sig_i,int cms,int idx){
 		address=addr;
 		value=v;
-		UTXO_ID=sha32(address+std::to_string(value));	
+		UTXO_ID=sha32(address+std::to_string(value)+std::to_string(idx));	
 		std::memcpy(sig,sig_i,256);
 		IN_UTXO_ID=In_ID;
+		commission=cms;
 	}
 };
 
@@ -61,7 +77,7 @@ int main(){
 	unsigned char empty_sig[256]={0};
 	std::vector <UTXO*> utxo_ls;
 	std::string tmp;
-	utxo_ls.push_back(new UTXO(Get_addr(1),100,empty_sig,"")); //지갑주소 coinbase면 서명검증X
+	utxo_ls.push_back(new UTXO(Get_addr(1),1000,empty_sig,"",0,0)); //지갑주소 coinbase면 서명검증X
 	while(1){
 		std::cout<<"UTXOset: 1\nmakeTransaction: 2\nBlockchainStatus: 3\n";
 		std::cout<<"enter: ";
@@ -70,7 +86,7 @@ int main(){
 			case 1:{
 				for(int i=0;i<utxo_ls.size();i++){
 					std::cout<<"\nutxo_ls["<<i<<"]\n\t";
-					std::cout<<"UTXO ID "<<utxo_ls[i]->UTXO_ID<<"\n\tINPUT UTXO ID "<<utxo_ls[i]->IN_UTXO_ID<<"\n\taddress "<<utxo_ls[i]->address<<"\n\tvalue "<<utxo_ls[i]->value<<"\n\n";
+					std::cout<<"UTXO ID "<<utxo_ls[i]->UTXO_ID<<"\n\tINPUT UTXO ID "<<utxo_ls[i]->IN_UTXO_ID<<"\n\taddress "<<utxo_ls[i]->address<<"\n\tvalue "<<utxo_ls[i]->value<<"\n\tcommission "<<utxo_ls[i]->commission<<"\n\n";
 				}
 				break;
 			}
@@ -87,7 +103,7 @@ int main(){
 				std::cout<<"value: ";
 				std::cin>> tmp;
 				st.add_int(std::to_string(idx)+"Value",std::stoi(tmp));
-				st.add_str(std::to_string(idx)+"UtxoId", sha32(st.retriv_s(std::to_string(idx) + "WalletAddress") + std::to_string(st.retriv_i(std::to_string(idx) + "Value"))));
+				st.add_str(std::to_string(idx)+"UtxoId", sha32(st.retriv_s(std::to_string(idx) + "WalletAddress") + std::to_string(st.retriv_i(std::to_string(idx) + "Value"))+std::to_string(idx)));
 				std::cout<<"InputUtxoId: ";
 				std::cin>>tmp;
 				st.add_str(std::to_string(idx)+"InputUtxoId",tmp);
@@ -116,19 +132,4 @@ int main(){
 		}
 }
 }
-std::string sha32(std::string str){
-	std::string cmd="echo \""+str+"\" | openssl dgst -sha256";
-		FILE * f=popen(cmd.c_str(),"r");
-		char buffer[100];
-		fgets(buffer,sizeof(buffer),f);
-		pclose(f);
-		return std::string(buffer+17,64).substr(0,8);
-}
-std::string Get_addr(int i){
-	std::string cmd="cat node"+std::to_string(i)+"/addr";
-		FILE * f=popen(cmd.c_str(),"r");
-		char buffer[9];
-		fgets(buffer,sizeof(buffer),f);
-		pclose(f);
-		return std::string(buffer,8);
-}
+
