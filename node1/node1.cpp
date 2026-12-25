@@ -19,20 +19,22 @@ botan::Header header;
 unsigned char empty_sig[256]={0};
 class UTXO{
 public:
-    std::string address;
-    int value;
-    std::string UTXO_ID;
-    std::string IN_UTXO_ID;
-    unsigned char sig[256];
-	UTXO(std::string addr,int v,unsigned char* sig_i,std::string In_ID){
+    std::string address="";
+    int value=0;
+    std::string UTXO_ID="";
+    std::string IN_UTXO_ID="";
+    unsigned char sig[256]={0};
+	int commission=0;
+	UTXO(std::string addr,int v,std::string In_ID,unsigned char* sig_i,int cms,int idx){
 		address=addr;
 		value=v;
-		UTXO_ID=(botan::sha32(address+std::to_string(value))).substr(0,8);	
+		UTXO_ID=sha32(address+std::to_string(value)+std::to_string(idx));	
 		std::memcpy(sig,sig_i,256);
 		IN_UTXO_ID=In_ID;
+		commission=cms;
 	}
 };
-
+std::vector <UTXO*> utxo_ls;
 class address{
 public:
     std::string node1_mac;
@@ -99,11 +101,11 @@ int proof(std::string hd_p,std::string bd_p,Header crt){
 		return 0;
 	//코인베이스 검사
 	unsigned char c;
-	std::stringstream coinbs(bd_p);
+	std::stringstream bd(bd_p);
 	std::string t;
 	int i=0;
 	int txnum=0;
-	while(coinbs>>t){
+	while(bd>>t){
 		txnum++;
 		if(t=="0WalletAddress")
 			i++;
@@ -125,8 +127,14 @@ int proof(std::string hd_p,std::string bd_p,Header crt){
 		return 0;
 	unsigned char merkleroot[32];
 	botan::hash_to_char(botan::merkle_tree(st.dt,txnum/267),merkleroot);
-	if(0!=std::memcpy(merkleroot,ck.merkle_root,32))
+	if(0!=std::memcpy(merkleroot,ck.merkle_root,32))  
 		return 0;
+	bd.clear();
+	for(int i=0;i<267;i++)
+		bd>>t;
+	std::string fst;
+	bd>>fst;
+	//거래 시작~끝 인덱스 알고 나머지 검증 구현
 }
 std::streampos pos = 0;
 std::string get_cnt() {
@@ -145,25 +153,7 @@ std::string get_cnt() {
 	}
 	return "";
 }
-class UTXO{
-public:
-    std::string address="";
-    int value=0;
-    std::string UTXO_ID="";
-    std::string IN_UTXO_ID="";
-    unsigned char sig[256]={0};
-	int commission=0;
-	UTXO(std::string addr,int v,std::string In_ID,unsigned char* sig_i,int cms,int idx){
-		address=addr;
-		value=v;
-		UTXO_ID=sha32(address+std::to_string(value)+std::to_string(idx));	
-		std::memcpy(sig,sig_i,256);
-		IN_UTXO_ID=In_ID;
-		commission=cms;
-	}
-};
 int main(){
-	std::vector <UTXO*> utxo_ls;
 	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"",empty_sig,0,0));
 	int fst=1;
 	while(1){
