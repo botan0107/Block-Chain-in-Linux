@@ -16,6 +16,7 @@ strt bcast;
 address addr;
 strt st;
 botan::Header header;
+unsigned char empty_sig[256]={0};
 class UTXO{
 public:
     std::string address;
@@ -44,12 +45,12 @@ public:
     std::string node3_addr;
     std::string node4_addr;
 };
-std::string has_recv(){
+std::string has_recv(){  //파일 객체 전역이여서 읽었던 #포트 패킷은 다음에 다시 읽지 않음    
 	std::string rt="";
 	std::string i_s;
 	while(i_f>>i_s){
 		if(i_s=="#"){
-			for(int i=0;i<267;i++){
+			for(int i=0;i<171;i++){ //블록헤더는 포트제외 171개 어절
 				i_f>>i_s;
 				rt+=i_s+" ";
 			}
@@ -58,10 +59,23 @@ std::string has_recv(){
 		return "";
 	}
 }
+std::string get_block_body(std::string b_port){
+	std::string tmp;
+	std::string body="";
+	while(i_f>>tmp){
+		if(tmp==b_port){
+			for(int i=0;i<267;i++){
+				i_f>>tmp;
+				body+=tmp+" ";
+			}
+		}
+	}
+	return body;
+}
 strt ck_s;
 Header ck;
-int proof(std::string a,Header crt){
-	ck_s.dt=a;
+int proof(std::string prf,Header crt){
+	ck_s.dt=prf;
 	ck_s.retriv_b("version",ck.version);
 	ck_s.retriv_b("prev_hash",ck.prev_hash);
 	ck_s.retriv_b("merkle_root",ck.merkle_root);
@@ -83,6 +97,11 @@ int proof(std::string a,Header crt){
 		return 0;
 	if(ck.target_i!=crt.target_i)
 		return 0;
+	//코인베이스 검사
+	unsigned char c;
+	ck_s.retriv_b("0Signature",c);
+	if(!(((ck_s.retriv_s("0WalletAddress")==addr.node1_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node2_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node3_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node4_addr))&&(ck_s.retriv_i("0Value")==10)&&(ck_s.retriv_s("0UtxoId")==botan::sha32(ck_s.retriv_s("0WalletAddress")+std::to_string(ck_s.retriv_i("0Value"))))&&(ck_s.retriv_s("0InputUtxoId")=="coinbase")&&(std::memcmp(empty_sig,c,256)==0)&&(ck_s.retriv_i("0Commission")==0)))	
+		return 0;
 	
 }
 std::streampos pos = 0;
@@ -103,8 +122,6 @@ std::string get_cnt() {
 	return "";
 }
 int main(){
-	st.dt="";
-	unsigned char empty_sig[256]={0};
 	int fst=1;
 	while(1){
 		usleep(100000);
@@ -117,14 +134,14 @@ int main(){
 			std::stringstream mac(p);
 			mac>>addr.node1_mac; //port먼저 소비
 			mac>>addr.node1_mac;
-    			mac>>addr.node2_mac;
-    			mac>>addr.node3_mac;
-    			mac>>addr.node4_mac;
-    			mac>>addr.control_mac;
-    			mac>>addr.node1_addr;
-    			mac>>addr.node2_addr;
-    			mac>>addr.node3_addr;
-    			mac>>addr.node4_addr;
+    		mac>>addr.node2_mac;
+    		mac>>addr.node3_mac;
+    		mac>>addr.node4_mac;
+    		mac>>addr.control_mac;
+    		mac>>addr.node1_addr;
+    		mac>>addr.node2_addr;
+    		mac>>addr.node3_addr;
+    		mac>>addr.node4_addr;
 		}
 		else if(port=='@'){
 			std::string tmp="";
@@ -139,13 +156,17 @@ int main(){
 				st.add_int("0Commission",0);
 				fst=0;
 			}
-			st.dt+=p.substr(2,p.size()-2)+" ";  ////////거래를 보내는 법좀 고안해봐  mtu떄매 제한있음
+			st.dt+=p.substr(2,p.size()-2)+" ";  
 			std::stringstream ss(st.dt);
 			while(ss>>tmp)
 				i++;
 			int tx_num=i/267;
 			std::cout<<std::dec<<"\ni: "<<i<<"\n";
-			
+			std::string hd=has_recv();
+			if(hd!=""){
+				std::string bd=get_block_body(hd.substr(0,8));
+				proof(hd+bd);
+			}
 			
 			if(tx_num<4)
 				continue;
@@ -157,6 +178,7 @@ int main(){
 			botan::solve(header);
 			header.init();
 			std::cout<<" solved\n";
+			bcast.add_str("hash",header.hash);
 			bcast.add_bin("version",header.version,4);
 			bcast.add_bin("prev_hash",header.prev_hash,32);
 			bcast.add_bin("merkle_root",header.merkle_root,32);
@@ -165,7 +187,6 @@ int main(){
 			bcast.add_int("target_i",header.target_i);
 			bcast.add_bin("nonce",header.nonce,4);
 			bcast.add_bin("header_b",header.header_b,80);
-			bcast.add_str("hash",header.hash);
 			std::string payload="# "+bcast.dt;
 			//전파 전 들어온 port3 패킷 확인 후 실행
 			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
@@ -184,7 +205,7 @@ int main(){
 					TX_ls[q]+=sstr+" ";
 				}
 			}
-			payload="#
+			payload=header.hash.substr(0,8)+" ";
 			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
 			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
 			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
