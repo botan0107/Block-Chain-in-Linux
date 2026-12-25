@@ -33,7 +33,7 @@ public:
 	UTXO(std::string addr,int v,unsigned char* sig_i,std::string In_ID){
 		address=addr;
 		value=v;
-		UTXO_ID=(sha32(address+std::to_string(value))).substr(0,8);	
+		UTXO_ID=sha32(address+std::to_string(value));	
 		std::memcpy(sig,sig_i,256);
 		IN_UTXO_ID=In_ID;
 	}
