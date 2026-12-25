@@ -77,7 +77,7 @@ int main(){
 	unsigned char empty_sig[256]={0};
 	std::vector <UTXO*> utxo_ls;
 	std::string tmp;
-	utxo_ls.push_back(new UTXO(Get_addr(1),1000,empty_sig,"",0,0)); //지갑주소 coinbase면 서명검증X
+	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"",empty_sig,0,0)); //지갑주소 coinbase면 서명검증X
 	while(1){
 		std::cout<<"UTXOset: 1\nmakeTransaction: 2\nBlockchainStatus: 3\n";
 		std::cout<<"enter: ";
