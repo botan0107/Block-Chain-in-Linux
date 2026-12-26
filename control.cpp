@@ -51,7 +51,6 @@ public:
 		UTXO_ID=sha32(address+std::to_string(value)+std::to_string(idx));	
 		std::memcpy(sig,sig_i,256);
 		IN_UTXO_ID=In_ID;
-		commission=cms;
 	}
 };
 
@@ -86,7 +85,7 @@ int main(){
 			case 1:{
 				for(int i=0;i<utxo_ls.size();i++){
 					std::cout<<"\nutxo_ls["<<i<<"]\n\t";
-					std::cout<<"UTXO ID "<<utxo_ls[i]->UTXO_ID<<"\n\tINPUT UTXO ID "<<utxo_ls[i]->IN_UTXO_ID<<"\n\taddress "<<utxo_ls[i]->address<<"\n\tvalue "<<utxo_ls[i]->value<<"\n\tcommission "<<utxo_ls[i]->commission<<"\n\n";
+					std::cout<<"UTXO ID "<<utxo_ls[i]->UTXO_ID<<"\n\tINPUT UTXO ID "<<utxo_ls[i]->IN_UTXO_ID<<"\n\taddress "<<utxo_ls[i]->address<<"\n\tvalue "<<utxo_ls[i]->value<<"\n\n";
 				}
 				break;
 			}
