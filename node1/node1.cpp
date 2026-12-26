@@ -10,10 +10,8 @@
 #include <fstream>
 #include <vector>
 std::ifstream i_f("packet");
-botan::socket();
 int ifid=4;
 strt bcast;
-address addr;
 strt st;
 botan::Header header;
 unsigned char empty_sig[256]={0};
@@ -47,6 +45,7 @@ public:
     std::string node3_addr;
     std::string node4_addr;
 };
+address addr;
 std::string has_recv(){  //파일 객체 전역이여서 읽었던 #포트 패킷은 다음에 다시 읽지 않음    
 	std::string rt="";
 	std::string i_s;
@@ -115,7 +114,7 @@ int proof(std::string hd_p,std::string bd_p,Header crt){
 	if(ck.target_i!=crt.target_i)
 		return 0;
 	//코인베이스 검사
-	unsigned char c;
+	unsigned char c[256];
 	std::stringstream bd(bd_p);
 	std::string t;
 	int i=0;
@@ -142,36 +141,30 @@ int proof(std::string hd_p,std::string bd_p,Header crt){
 		return 0;
 	unsigned char merkleroot[32];
 	botan::hash_to_char(botan::merkle_tree(st.dt,txnum/267),merkleroot);
-	if(0!=std::memcpy(merkleroot,ck.merkle_root,32))  
+	if(0!=std::memcmp(merkleroot,ck.merkle_root,32))  
 		return 0;
 	bd.clear();
 	for(int i=0;i<267;i++)
 		bd>>t;
 	bd>>t;
-	int fst=std::to_string(t.substr(0,1));
-	int lst=fst+((txnum/267)-2)
+	static int fst=std::stoi(t.substr(0,1));
+	static int lst=fst+((txnum/267)-2);
 	std::vector <std::string> in_id;  //한 블록에서 같은 UTXO를 2번이상 사용하면 검증 실패
 	for(int i=fst;i<=lst;i++){
 		for(int j=0;j<in_id.size();j++){
-			if(in_id[j]==ck_s.retriv(std::to_string(i)+"InputUtxoId"))
+			if(in_id[j]==ck_s.retriv_s(std::to_string(i)+"InputUtxoId"))
 				return 0;
 		}
-		in_id.push_back(ck_s.retriv(std::to_string(i)+"InputUtxoId"));
+		in_id.push_back(ck_s.retriv_s(std::to_string(i)+"InputUtxoId"));
 	}
-	int in_v=0; 		//거래 입력총합(값+수수료)이 출력총합 이상인지
-	for(int i=0;i<in_id.size();i++){
-		in_v+=get_value(in_id);
+	for(int i=fst;i<=lst;i++){ //각 거래에서 utxo값이 거래 값+수수료 보다 적으면 검증 실패
+		for(int j=0;j<utxo_ls.size();j++){
+			if(utxo_ls[j]->UTXO_ID==ck_s.retriv_s(std::to_string(i)+"InputUtxoId")){
+				if(utxo_ls[j]->value<(ck_s.retriv_i(std::to_string(i)+"Value")+ck_s.retriv_i(std::to_string(i)+"Commission")))
+					return 0;
+			}
+		}
 	}
-	int out_cms=0;
-	for(int i=fst;i<=lst;i++){
-		out_cms+=ck_s.retriv_i(std::to_string(i)+"Commission");
-	}
-	int out_v=0;
-	for(int i=fst;i<=lst;i++){
-		put_v+=ck_s.retriv_i(std::to_string(i)+"Value");
-	}
-	if(in_v<(out_v+out_cms))
-		return 0;
 	unsigned char signature[256]={0};
 	for(int i=fst;i<=lst;i++){ //서명 검증
 		ck_s.retriv_b(std::to_string(i)+"Signature",signature);
@@ -182,11 +175,11 @@ int proof(std::string hd_p,std::string bd_p,Header crt){
 		for(int j=0;j<utxo_ls.size();j++){
 			if(utxo_ls[j]->UTXO_ID==tmp){
 				std::ofstream pubk("p_pub",std::ios::binary);
-				pubk.write(reinterpret_cast<const char *>(utxo_ls[j]->pupkey),451);
+				pubk.write(reinterpret_cast<const char *>(utxo_ls[j]->pubkey),451);
 				pubk.close();
 			}
 		}
-		std::string cmd="printf "+ck_s.retriv_s(std::to_string(i)+"UtxoId");+" | openssl dgst -verify p_pub -signature p_sig";
+		std::string cmd="printf "+ck_s.retriv_s(std::to_string(i)+"UtxoId")+" | openssl dgst -verify p_pub -signature p_sig";
 		FILE * f=popen(cmd.c_str(),"r");
 		char buffer[100];
 		fgets(buffer,sizeof(buffer),f);
@@ -214,6 +207,7 @@ std::string get_cnt() {
 	return "";
 }
 int main(){
+	botan::socket();
 	unsigned char pb_[451]={0};
 	std::ifstream pb("./node1/pub",std::ios::binary);
 	pb.read(reinterpret_cast<char*>(pb_), 451);
@@ -287,59 +281,97 @@ int main(){
 				std::string hd=has_recv();
 				if(hd!=""){
 					std::string bd=get_block_body(hd.substr(0,8));
-					throw hd+"+bd;   //구분자로 구분해서 두 스트링 함꼐 보내는거 
+					throw hd+" * "+bd;   //구분자로 구분해서 두 스트링 함꼐 보내는거 
 				}
 			}
-			catch(std::string hd,std::string bd){
-
-			}
-			std::cout<<" solved\n";
-			bcast.add_str("hash",header.hash);
-			bcast.add_bin("version",header.version,4);
-			bcast.add_bin("prev_hash",header.prev_hash,32);
-			bcast.add_bin("merkle_root",header.merkle_root,32);
-			bcast.add_bin("timestamp",header.timestamp,4);
-			bcast.add_bin("target",header.target,4);
-			bcast.add_int("target_i",header.target_i);
-			bcast.add_bin("nonce",header.nonce,4);
-			bcast.add_bin("header_b",header.header_b,80);
-			std::string payload="# "+bcast.dt;
-			//전파 전 들어온 port3 패킷 확인 후 실행
-			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
-			std::stringstream str(st.dt);
-			std::string sstr;
-			std::string TX_ls[5]={"","","","",""};
-			int q=-1;
-			while(str>>sstr){
-				if(sstr.substr(1,13)=="WalletAddress"){
-					q++;
-					TX_ls[q]+=sstr+" ";
+			int tr;
+			std::string hd="";
+			std::string bd="";
+			catch(std::string prf){
+				std::stringstream hb(prf);
+				std::string tmp;
+				int f=1;
+				while (hb>>tmp;){
+					if(tmp=="*"){
+						f=0;
+						continue;
+					}
+					if(f){
+						hd+=tmp+" ";
+					}
+					else{
+						bd+=tmp+" ";
+					}
 				}
-				else{
-					TX_ls[q]+=sstr+" ";
+				tr=proof(hd,bd,header);
+			}
+			if(!tr){
+				std::cout<<" solved\n";
+				bcast.add_str("hash",header.hash);
+				bcast.add_bin("version",header.version,4);
+				bcast.add_bin("prev_hash",header.prev_hash,32);
+				bcast.add_bin("merkle_root",header.merkle_root,32);
+				bcast.add_bin("timestamp",header.timestamp,4);
+				bcast.add_bin("target",header.target,4);
+				bcast.add_int("target_i",header.target_i);
+				bcast.add_bin("nonce",header.nonce,4);
+				bcast.add_bin("header_b",header.header_b,80);
+				std::string payload="# "+bcast.dt;
+				//전파 전 들어온 port3 패킷 확인 후 실행
+				botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
+				botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
+				botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
+				std::stringstream str(st.dt);
+				std::string sstr;
+				std::vecrtor <std::string> TX_ls;
+				int q=-1;
+				while(str>>sstr){
+					if(sstr.substr(1,13)=="WalletAddress"){
+						q++;
+						TX_ls.push_back("");
+						TX_ls[q]+=sstr+" ";
+					}
+					else{
+						TX_ls[q]+=sstr+" ";
+					}
+				}
+				payload=header.hash.substr(0,8)+" ";
+				for(int i=0;i<TX_ls.size();i++){
+					botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload+TX_ls[i]);
+					botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload+TX_ls[i]);
+					botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload+TX_ls[i]);
 				}
 			}
-			payload=header.hash.substr(0,8)+" ";
-			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
-			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
+			else{
+				unsigned char phash[32];
+				strt h;
+				h.dt=hd;
+				h.retriv_b("prev_hash",phash);
+				std::memcpy(header.prev_hash,phash,32);
+				strt b;
+				b.dt=bd;
+				int total_cms=0;
+				for(int i=fst;i<=lst;i++){ //UTXO(std::string addr,int v,std::string In_ID,unsigned char p[451],int idx)
+					int nd=1;
+					while(nd<5){
+						if(b.retriv_s(std::to_string(i)+"WalletAddress")==Get_addr(nd)){
+							break;
+						}
+						else
+							nd++;
+					}
+					unsigned char pb_[451]={0};
+					std::ifstream pb("../node"+std::to_string(nd)+"/pub",std::ios::binary);
+					pb.read(reinterpret_cast<char*>(pb_), 451);
+					for(int j=0;j<utxo_ls.size();j++){
+						if(utxo_ls[j]->UTXO_ID==b.retriv_s(std::to_string(i)+"InputUtxoId")){
+							//어떤 utxo썻는지 알고 처
+						}
+					}
+				}	
+			}
 			bcast.dt="";
 			st.dt="";
-			
 		}
 		else{
 			std::cout<<"port error";
