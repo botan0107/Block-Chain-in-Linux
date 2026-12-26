@@ -18,7 +18,7 @@ std::string Get_addr(int i){
 		return std::string(buffer,8);
 }
 std::string sha32(std::string str){
-	std::string cmd="echo \""+str+"\" | openssl dgst -sha256";
+	std::string cmd="printf \""+str+"\" | openssl dgst -sha256";
 		FILE * f=popen(cmd.c_str(),"r");
 		char buffer[100];
 		fgets(buffer,sizeof(buffer),f);
@@ -43,13 +43,11 @@ public:
     int value=0;
     std::string UTXO_ID="";
     std::string IN_UTXO_ID="";
-    std::string pub;
 	int commission=0;
 	unsigned char pubkey[451]={0};
 	UTXO(std::string addr,int v,std::string In_ID,unsigned char p[451],int idx){
 		address=addr;
 		value=v;
-		pub=p;
 		UTXO_ID=sha32(address+std::to_string(value)+std::to_string(idx));	
 		IN_UTXO_ID=In_ID;
 		std::memcpy(pubkey,p,451);
@@ -76,11 +74,12 @@ int main(){
 	int idx=1;
 	botan::socket();
 	unsigned char empty_sig[256]={0};
+	unsigned char pb_[451]={0};
 	std::vector <UTXO*> utxo_ls;
 	std::string tmp;
 	std::ifstream pb("./node1/pub",std::ios::binary);
-	
- 	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase","node1_pub",0)); //input utxo id가 coinbase면 서명검증X
+	pb.read(reinterpret_cast<char*>(pb_), 451);
+ 	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase",pb_,0)); //input utxo id가 coinbase면 서명검증X
 	while(1){
 		std::cout<<"UTXOset: 1\nmakeTransaction: 2\nBlockchainStatus: 3\n";
 		std::cout<<"enter: ";
@@ -110,8 +109,8 @@ int main(){
 				std::cout<<"InputUtxoId: ";
 				std::cin>>tmp;
 				st.add_str(std::to_string(idx)+"InputUtxoId",tmp);
-				std::ofstream o_b("node"+std::to_string(wn)+"/sig",std::ios::binary);
-				system("echo "+ st.retriv_s(std::to_string(idx)+"UtxoId") +" | openssl dgst -sign ./node"+std::to_string(wn)+"/prv > ./node"+std::to_string(wn)+"/sig");
+				std::string cmd="printf "+ st.retriv_s(std::to_string(idx)+"UtxoId") +" | openssl dgst -sign ./node"+std::to_string(wn)+"/prv > ./node"+std::to_string(wn)+"/sig";
+				system(cmd.c_str());
 				std::ifstream in2("./node"+std::to_string(wn)+"/sig", std::ios::binary);
 				unsigned char array[256];
 				in2.read(reinterpret_cast<char*>(array),256);
