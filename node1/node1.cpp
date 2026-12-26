@@ -25,12 +25,13 @@ public:
     std::string IN_UTXO_ID="";
     std::string pub;
 	int commission=0;
-	UTXO(std::string addr,int v,std::string In_ID,std::string p,int idx){
+	unsigned char pubkey[451]={0};
+	UTXO(std::string addr,int v,std::string In_ID,unsigned char p[451],int idx){
 		address=addr;
 		value=v;
-		pub=p;
 		UTXO_ID=sha32(address+std::to_string(value)+std::to_string(idx));	
 		IN_UTXO_ID=In_ID;
+		std::memcpy(pubkey,p,451);
 	}
 };
 std::vector <UTXO*> utxo_ls;
@@ -87,6 +88,7 @@ std::string Get_addr(int i){
 		pclose(f);
 		return std::string(buffer,8);
 }
+
 strt ck_s;
 Header ck;
 int proof(std::string hd_p,std::string bd_p,Header crt){
@@ -170,8 +172,9 @@ int proof(std::string hd_p,std::string bd_p,Header crt){
 	}
 	if(in_v<(out_v+out_cms))
 		return 0;
-	for(int i=fst;i<=lst;i++){
-		ck_s.retriv
+	unsigned char signature[256]={0};
+	for(int i=fst;i<=lst;i++){ //서명 검증
+		ck_s.retriv_b("Signature",signature)
 	}
 }
 std::streampos pos = 0;
@@ -192,7 +195,11 @@ std::string get_cnt() {
 	return "";
 }
 int main(){
-	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase","node1_pub",0)); 
+	unsigned char pb_[451]={0};
+	std::ifstream pb("./node1/pub",std::ios::binary);
+	pb.read(reinterpret_cast<char*>(pb_), 451);
+ 	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase",pb_,0));
+	pb.close();
 	int fst=1;
 	while(1){
 		usleep(100000);
