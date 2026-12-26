@@ -287,8 +287,11 @@ int main(){
 				std::string hd=has_recv();
 				if(hd!=""){
 					std::string bd=get_block_body(hd.substr(0,8));
-					throw hd,bd;
+					throw hd+"+bd;   //구분자로 구분해서 두 스트링 함꼐 보내는거 
 				}
+			}
+			catch(std::string hd,std::string bd){
+
 			}
 			std::cout<<" solved\n";
 			bcast.add_str("hash",header.hash);
@@ -336,9 +339,7 @@ int main(){
 			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
 			bcast.dt="";
 			st.dt="";
-			catch(...){
-
-			}
+			
 		}
 		else{
 			std::cout<<"port error";
