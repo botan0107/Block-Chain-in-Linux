@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="페이지-1" id="3O0cqjD1yp2zzHyDfJt2">
-    <mxGraphModel dx="792" dy="1601" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="954" dy="1689" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -109,7 +109,7 @@
         <mxCell id="YA8MsTxdN1ofVGaqcYYh-32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="veth_gw4" vertex="1">
           <mxGeometry height="20" width="60" x="420" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="r2Q68Symml1Qycj_yvNC-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;div&gt;UTXO 형식&lt;/div&gt;&lt;div&gt;지갑주소, 값, utxoid, 상대sig, 인풋utxoid&lt;/div&gt;&lt;div&gt;거래생성 시 상대sig를 넣고 상대가 쓰려면 본인거로 인증&lt;/div&gt;&lt;div&gt;sig텍스트는 &quot;Block Chain in Linux&quot;라는 텍스트로&lt;/div&gt;&lt;div&gt;만약 id가 coinbase면 검증X&lt;/div&gt;&lt;div&gt;이 id는 거래당하나있고&lt;/div&gt;&lt;div&gt;수수료지급, 초기거래 용&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;utxo id는 sha256 앞 8글자만&amp;nbsp;&lt;/div&gt;&lt;div&gt;주소 값 거래생성인덱스&lt;/div&gt;&lt;div&gt;로 utxo id 생성&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;하나의 UTXO는 한 블록 마다 한번사용&lt;/div&gt;" vertex="1">
+        <mxCell id="r2Q68Symml1Qycj_yvNC-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;div&gt;UTXO 형식&lt;/div&gt;&lt;div&gt;지갑주소, 값, utxoid, 상대공개키, 인풋utxoid&lt;/div&gt;&lt;div&gt;거래 사용시 수신자가 utxoid서명을 제공&lt;/div&gt;&lt;div&gt;만약 utxoid가 정상적 출력되면 검증O&lt;/div&gt;&lt;div&gt;utxo에서 공개키는 node1~4_pub 문자열로 저장&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;utxo에 공개키 있고&lt;/div&gt;&lt;div&gt;거래에 sig가 있는구조&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;만약 id가 coinbase면 검증X&lt;/div&gt;&lt;div&gt;이 id는 거래당하나있고&lt;/div&gt;&lt;div&gt;수수료지급, 초기거래 용&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;utxo id는 sha256 앞 8글자만&amp;nbsp;&lt;/div&gt;&lt;div&gt;주소 값 거래생성인덱스&lt;/div&gt;&lt;div&gt;로 utxo id 생성&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;하나의 UTXO는 한 블록 마다 한번사용&lt;/div&gt;&lt;div&gt;&lt;br&gt;&lt;/div&gt;&lt;div&gt;코인베이스에 채굴보상+거래수수료 합쳐 지급&lt;/div&gt;" vertex="1">
           <mxGeometry height="150" width="341" y="-350" as="geometry" />
         </mxCell>
         <mxCell id="024p0AKRP3iSWLFol47z-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="port !: 주소 초기화&lt;div&gt;DNS에서 받은 주소 초기화&lt;/div&gt;&lt;div&gt;port @: 거래받고 UTXO 생성&lt;/div&gt;&lt;div&gt;port #:블록전파&lt;/div&gt;&lt;div&gt;블록헤더 포트는 #으로&lt;/div&gt;&lt;div&gt;블록바디 포트는 블록해시의 앞 8바이트&lt;/div&gt;" vertex="1">
