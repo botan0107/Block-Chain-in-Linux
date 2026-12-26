@@ -8,7 +8,7 @@
 #include "../PoW.hpp"
 #include <ctime>
 #include <fstream>
-
+#include <vector>
 std::ifstream i_f("packet");
 botan::socket();
 int ifid=4;
@@ -74,6 +74,12 @@ std::string get_block_body(std::string b_port){
 	}
 	return body;
 }
+int get_value(std::string input_id){
+	for(int i=0;i<utxo_ls.size();i++){
+		if(input_id==utxo_ls[i]->UTXO_ID)
+			return utxo_ls[i]->value;
+	}
+}
 strt ck_s;
 Header ck;
 int proof(std::string hd_p,std::string bd_p,Header crt){
@@ -132,9 +138,32 @@ int proof(std::string hd_p,std::string bd_p,Header crt){
 	bd.clear();
 	for(int i=0;i<267;i++)
 		bd>>t;
-	std::string fst;
-	bd>>fst;
-	//거래 시작~끝 인덱스 알고 나머지 검증 구현
+	bd>>t;
+	int fst=std::to_string(t.substr(0,1));
+	int lst=fst+((txnum/267)-2)
+	std::vector <std::string> in_id;  //한 블록에서 같은 UTXO를 2번이상 사용하면 검증 실패
+	for(int i=fst;i<=lst;i++){
+		for(int j=0;j<in_id.size();j++){
+			if(in_id[j]==ck_s.retriv(std::to_string(i)+"InputUtxoId"))
+				return 0;
+		}
+		in_id.push_back(ck_s.retriv(std::to_string(i)+"InputUtxoId"));
+	}
+	int in_v=0; 		//거래 입력총합이 출력총합 이상인지
+	for(int i=0;i<in_id.size();i++){
+		in_v+=get_value(in_id);
+	}
+	int out_v=0;
+	for(int i=fst;i<=lst;i++){
+		put_v+=ck_s.retriv_i(std::to_string(i)+"Value");
+	}
+	if(in_v<out_v)
+		return 0;
+	in_v=0;
+	for(int i=fst;i<=lst;i++){
+		in_v+=ck_s.retriv_i(std::to_string(i)+"Commission");
+	}
+	if(
 }
 std::streampos pos = 0;
 std::string get_cnt() {
