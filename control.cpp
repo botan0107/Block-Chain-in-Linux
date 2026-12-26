@@ -53,8 +53,6 @@ public:
 		std::memcpy(pubkey,p,451);
 	}
 };
-
-
 int main(){
 	std::ifstream file("./DNSnode/DNS_setting.txt");
     int ifid=14;
