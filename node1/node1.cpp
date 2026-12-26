@@ -23,15 +23,14 @@ public:
     int value=0;
     std::string UTXO_ID="";
     std::string IN_UTXO_ID="";
-    unsigned char sig[256]={0};
+    std::string pub;
 	int commission=0;
-	UTXO(std::string addr,int v,std::string In_ID,unsigned char* sig_i,int cms,int idx){
+	UTXO(std::string addr,int v,std::string In_ID,std::string p,int idx){
 		address=addr;
 		value=v;
+		pub=p;
 		UTXO_ID=sha32(address+std::to_string(value)+std::to_string(idx));	
-		std::memcpy(sig,sig_i,256);
 		IN_UTXO_ID=In_ID;
-		commission=cms;
 	}
 };
 std::vector <UTXO*> utxo_ls;
@@ -79,6 +78,14 @@ int get_value(std::string input_id){
 		if(input_id==utxo_ls[i]->UTXO_ID)
 			return utxo_ls[i]->value;
 	}
+}
+std::string Get_addr(int i){
+	std::string cmd="cat node"+std::to_string(i)+"/addr";
+		FILE * f=popen(cmd.c_str(),"r");
+		char buffer[9];
+		fgets(buffer,sizeof(buffer),f);
+		pclose(f);
+		return std::string(buffer,8);
 }
 strt ck_s;
 Header ck;
@@ -149,21 +156,23 @@ int proof(std::string hd_p,std::string bd_p,Header crt){
 		}
 		in_id.push_back(ck_s.retriv(std::to_string(i)+"InputUtxoId"));
 	}
-	int in_v=0; 		//거래 입력총합이 출력총합 이상인지
+	int in_v=0; 		//거래 입력총합(값+수수료)이 출력총합 이상인지
 	for(int i=0;i<in_id.size();i++){
 		in_v+=get_value(in_id);
+	}
+	int out_cms=0;
+	for(int i=fst;i<=lst;i++){
+		out_cms+=ck_s.retriv_i(std::to_string(i)+"Commission");
 	}
 	int out_v=0;
 	for(int i=fst;i<=lst;i++){
 		put_v+=ck_s.retriv_i(std::to_string(i)+"Value");
 	}
-	if(in_v<out_v)
+	if(in_v<(out_v+out_cms))
 		return 0;
-	in_v=0;
 	for(int i=fst;i<=lst;i++){
-		in_v+=ck_s.retriv_i(std::to_string(i)+"Commission");
+		ck_s.retriv
 	}
-	if(
 }
 std::streampos pos = 0;
 std::string get_cnt() {
@@ -183,7 +192,7 @@ std::string get_cnt() {
 	return "";
 }
 int main(){
-	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"",empty_sig,0,0));
+	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase","node1_pub",0)); 
 	int fst=1;
 	while(1){
 		usleep(100000);
