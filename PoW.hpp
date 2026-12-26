@@ -10,7 +10,7 @@
 
 namespace botan{
 std::string sha256(std::string str){
-	std::string cmd="echo \""+str+"\" | openssl dgst -sha256";
+	std::string cmd="printf \""+str+"\" | openssl dgst -sha256";
     FILE * f=popen(cmd.c_str(),"r");
 	char buffer[100];
 	fgets(buffer,sizeof(buffer),f);
@@ -18,7 +18,7 @@ std::string sha256(std::string str){
 	return std::string(buffer+17,64);
 }
 std::string sha32(std::string str){
-	std::string cmd="echo \""+str+"\" | openssl dgst -sha256";
+	std::string cmd="printf \""+str+"\" | openssl dgst -sha256";
 	FILE * f=popen(cmd.c_str(),"r");
 	char buffer[100];
 	fgets(buffer,sizeof(buffer),f);
