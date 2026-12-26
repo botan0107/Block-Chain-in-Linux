@@ -43,13 +43,13 @@ public:
     int value=0;
     std::string UTXO_ID="";
     std::string IN_UTXO_ID="";
-    unsigned char sig[256]={0};
+    std::string pub;
 	int commission=0;
-	UTXO(std::string addr,int v,std::string In_ID,unsigned char* sig_i,int idx){
+	UTXO(std::string addr,int v,std::string In_ID,std::string p,int idx){
 		address=addr;
 		value=v;
+		pub=p;
 		UTXO_ID=sha32(address+std::to_string(value)+std::to_string(idx));	
-		std::memcpy(sig,sig_i,256);
 		IN_UTXO_ID=In_ID;
 	}
 };
@@ -76,7 +76,7 @@ int main(){
 	unsigned char empty_sig[256]={0};
 	std::vector <UTXO*> utxo_ls;
 	std::string tmp;
-	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase",empty_sig,0)); //input utxo id가 coinbase면 서명검증X
+	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase","node1_pub",0)); //input utxo id가 coinbase면 서명검증X
 	while(1){
 		std::cout<<"UTXOset: 1\nmakeTransaction: 2\nBlockchainStatus: 3\n";
 		std::cout<<"enter: ";
