@@ -320,7 +320,6 @@ int main(){
 				bcast.add_bin("nonce",header.nonce,4);
 				bcast.add_bin("header_b",header.header_b,80);
 				std::string payload="# "+bcast.dt;
-				//전파 전 들어온 port3 패킷 확인 후 실행
 				botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
 				botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
 				botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
@@ -377,9 +376,22 @@ int main(){
 						}
 					}
 					utxo_ls.push_back(new UTXO(b.retriv_s(tstr(i)+"WalletAddress"),b.retriv_i(tstr(i)+"Value"),b.retriv_s(tstr(i)+"InputUtxoId"),pb_,i);
-					if(balance!=0)
-					utxo_ls.push_back(new UTXO(b.retriv_s(tstr(i)+"WalletAddress"),b.retriv_i(tstr(i)+"Value"),b.retriv_s(tstr(i)+"InputUtxoId"),pb_,i);
-						
+					if(balance!=0){
+						utxo_ls[j]->value=balnce;
+					}
+					else
+						utxo_ls.erase(utxo_ls.begin() + j);
+					nd=1;
+					while(nd<5){
+						if(b.retriv_s("0WalletAddress")==Get_addr(nd)){
+							break;
+						}
+						else
+							nd++;
+					}
+					std::ifstream pb("../node"+tstr(nd)+"/pub",std::ios::binary);
+					pb.read(reinterpret_cast<char*>(pb_), 451);
+					utxo_ls.push_back(new UTXO(b.retriv_s("0WalletAddress"),total_cms+10,"coinbase",pb_,i);
 				}	
 			}
 			bcast.dt="";
