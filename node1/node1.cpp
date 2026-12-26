@@ -174,8 +174,27 @@ int proof(std::string hd_p,std::string bd_p,Header crt){
 		return 0;
 	unsigned char signature[256]={0};
 	for(int i=fst;i<=lst;i++){ //서명 검증
-		ck_s.retriv_b("Signature",signature)
+		ck_s.retriv_b(std::to_string(i)+"Signature",signature);
+		std::ofstream psig ("p_sig",std::ios::binary);
+		psig.write(reinterpret_cast<const char *>(signature),256);
+		psig.close();
+		std::string tmp=ck_s.retriv_s(std::to_string(i)+"InputUtxoId");
+		for(int j=0;j<utxo_ls.size();j++){
+			if(utxo_ls[j]->UTXO_ID==tmp){
+				std::ofstream pubk("p_pub",std::ios::binary);
+				pubk.write(reinterpret_cast<const char *>(utxo_ls[j]->pupkey),451);
+				pubk.close();
+			}
+		}
+		std::string cmd="printf "+ck_s.retriv_s(std::to_string(i)+"UtxoId");+" | openssl dgst -verify p_pub -signature p_sig";
+		FILE * f=popen(cmd.c_str(),"r");
+		char buffer[100];
+		fgets(buffer,sizeof(buffer),f);
+		pclose(f);
+		if(!("Verified OK"==std::string(reinterpret_cast<const char *>(buffer),11)))
+			return 0;
 	}
+	return 1;
 }
 std::streampos pos = 0;
 std::string get_cnt() {
@@ -240,10 +259,12 @@ int main(){
 				i++;
 			int tx_num=i/267;
 			std::cout<<std::dec<<"\ni: "<<i<<"\n";
-			std::string hd=has_recv();
-			if(hd!=""){
-				std::string bd=get_block_body(hd.substr(0,8));
-				proof(hd,bd,header);
+			try{
+				std::string hd=has_recv();
+				if(hd!=""){
+					std::string bd=get_block_body(hd.substr(0,8));
+					throw hd,bd;
+				}
 			}
 			
 			if(tx_num<4)
@@ -253,8 +274,22 @@ int main(){
 			tmp=botan::merkle_tree(st.dt,tx_num);
 			botan::hash_to_char(tmp,header.merkle_root);
 			header.init();
+			try{
+				std::string hd=has_recv();
+				if(hd!=""){
+					std::string bd=get_block_body(hd.substr(0,8));
+					throw hd,bd;
+				}
+			}
 			botan::solve(header);
 			header.init();
+			try{
+				std::string hd=has_recv();
+				if(hd!=""){
+					std::string bd=get_block_body(hd.substr(0,8));
+					throw hd,bd;
+				}
+			}
 			std::cout<<" solved\n";
 			bcast.add_str("hash",header.hash);
 			bcast.add_bin("version",header.version,4);
@@ -299,9 +334,11 @@ int main(){
 			botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload);
 			botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload);
 			botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
-			
 			bcast.dt="";
 			st.dt="";
+			catch(...){
+
+			}
 		}
 		else{
 			std::cout<<"port error";
