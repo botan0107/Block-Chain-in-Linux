@@ -45,7 +45,7 @@ public:
     std::string IN_UTXO_ID="";
     unsigned char sig[256]={0};
 	int commission=0;
-	UTXO(std::string addr,int v,std::string In_ID,unsigned char* sig_i,int cms,int idx){
+	UTXO(std::string addr,int v,std::string In_ID,unsigned char* sig_i,int idx){
 		address=addr;
 		value=v;
 		UTXO_ID=sha32(address+std::to_string(value)+std::to_string(idx));	
@@ -76,7 +76,7 @@ int main(){
 	unsigned char empty_sig[256]={0};
 	std::vector <UTXO*> utxo_ls;
 	std::string tmp;
-	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase",empty_sig,0,0)); //input utxo id가 coinbase면 서명검증X
+	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase",empty_sig,0)); //input utxo id가 coinbase면 서명검증X
 	while(1){
 		std::cout<<"UTXOset: 1\nmakeTransaction: 2\nBlockchainStatus: 3\n";
 		std::cout<<"enter: ";
@@ -106,6 +106,8 @@ int main(){
 				std::cout<<"InputUtxoId: ";
 				std::cin>>tmp;
 				st.add_str(std::to_string(idx)+"InputUtxoId",tmp);
+				std::ofstream o_b("node"+std::to_string(wn)+"/sig",std::ios::binary);
+				system("echo "+ st.retriv_s(std::to_string(idx)+"UtxoId") +" | openssl dgst -sign ./node"+std::to_string(wn)+"/prv > ./node"+std::to_string(wn)+"/sig");
 				std::ifstream in2("./node"+std::to_string(wn)+"/sig", std::ios::binary);
 				unsigned char array[256];
 				in2.read(reinterpret_cast<char*>(array),256);
