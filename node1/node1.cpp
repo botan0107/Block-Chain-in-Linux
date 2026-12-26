@@ -140,7 +140,7 @@ int proof(std::string hd_p,std::string bd_p,Header crt){
 	if(i!=6)
 		return 0;
 	ck_s.retriv_b("0Signature",c);
-	if(!(((ck_s.retriv_s("0WalletAddress")==addr.node1_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node2_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node3_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node4_addr))&&(ck_s.retriv_i("0Value")==10)&&(ck_s.retriv_s("0UtxoId")==botan::sha32(ck_s.retriv_s("0WalletAddress")+std::to_string(ck_s.retriv_i("0Value"))))&&(ck_s.retriv_s("0InputUtxoId")=="coinbase")&&(std::memcmp(,c,256)==0)&&(ck_s.retriv_i("0Commission")==0)))	
+	if(!(((ck_s.retriv_s("0WalletAddress")==addr.node1_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node2_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node3_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node4_addr))&&(ck_s.retriv_i("0Value")==10)&&(ck_s.retriv_s("0UtxoId")==botan::sha32(ck_s.retriv_s("0WalletAddress")+std::to_string(ck_s.retriv_i("0Value"))))&&(ck_s.retriv_s("0InputUtxoId")=="coinbase")&&(std::memcmp(empty_sig,c,256)==0)&&(ck_s.retriv_i("0Commission")==0)))	
 		return 0;
 	unsigned char merkleroot[32];
 	botan::hash_to_char(botan::merkle_tree(st.dt,txnum/267),merkleroot);
@@ -150,8 +150,8 @@ int proof(std::string hd_p,std::string bd_p,Header crt){
 	for(int i=0;i<267;i++)
 		bd>>t;
 	bd>>t;
-	static int fst=std::stoi(t.substr(0,1));
-	static int lst=fst+((txnum/267)-2);
+	int fst=std::stoi(t.substr(0,1));
+	int lst=fst+((txnum/267)-2);
 	std::vector <std::string> in_id;  //한 블록에서 같은 UTXO를 2번이상 사용하면 검증 실패
 	for(int i=fst;i<=lst;i++){
 		for(int j=0;j<in_id.size();j++){
@@ -212,12 +212,15 @@ std::string get_cnt() {
 int main(){
 	botan::socket();
 	unsigned char pb_[451]={0};
-	std::ifstream pb("./node1/pub",std::ios::binary);
+	std::ifstream pb("../node1/pub",std::ios::binary);
 	pb.read(reinterpret_cast<char*>(pb_), 451);
  	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase",pb_,0));
 	pb.close();
 	int fst=1;
 	while(1){
+		int tr;
+		std::string hd="";
+		std::string bd="";
 		usleep(100000);
 		std::string p="";
 		p=get_cnt();
@@ -240,15 +243,17 @@ int main(){
 		else if(port=='@'){
 			std::string tmp="";
 			int i=0;
-			if(fst){ //coinbase 거래
+			if(first){ //coinbase 거래
+				unsigned char 1pb[451]={0};
+				std::ifstream 1pbf("../node1/pub",std::ios::binary);
+				1pbf.read(reinterpret_cast<char*>(1pb), 451);
 				st.add_str("0WalletAddress",addr.node1_addr);
 				st.add_int("0Value",10);
-				st.add_str("0UtxoId",botan::sha32(st.retriv_s("0WalletAddress")+tstr(st.retriv_i("0Value"))));
-				std::string coinbase="coinbase";
-				st.add_str("0InputUtxoId",coinbase);
-				st.add_bin("0Signature",,256);
+				st.add_str("0UtxoId",botan::sha32(st.retriv_s("0WalletAddress")+tstr(st.retriv_i("0Value"))+"0"));
+				st.add_str("0InputUtxoId","coinbase");
+				st.add_bin("0Signature",empty_sig,256);
 				st.add_int("0Commission",0);
-				fst=0;
+				first=0;
 			}
 			st.dt+=p.substr(2,p.size()-2)+" ";  
 			std::stringstream ss(st.dt);
@@ -256,14 +261,14 @@ int main(){
 				i++;
 			int tx_num=i/267;
 			std::cout<<std::dec<<"\ni: "<<i<<"\n";
-			try{
+			if(not_recv){
 				std::string hd=has_recv();
 				if(hd!=""){
+					not_recv=0;
 					std::string bd=get_block_body(hd.substr(0,8));
-					throw hd,bd;
+					tr=proof(hd,bd,header);
 				}
 			}
-			
 			if(tx_num<4)
 				continue;
 			fst=1;
@@ -271,45 +276,27 @@ int main(){
 			tmp=botan::merkle_tree(st.dt,tx_num);
 			botan::hash_to_char(tmp,header.merkle_root);
 			header.init();
-			try{
+			if(not_recv){
 				std::string hd=has_recv();
 				if(hd!=""){
+					not_recv=0;
 					std::string bd=get_block_body(hd.substr(0,8));
-					throw hd,bd;
+					tr=proof(hd,bd,header);
 				}
 			}
 			botan::solve(header);
 			header.init();
-			try{
+			if(not_recv){
 				std::string hd=has_recv();
 				if(hd!=""){
+					not_recv=0;
 					std::string bd=get_block_body(hd.substr(0,8));
-					throw hd+" * "+bd;   //구분자로 구분해서 두 스트링 함꼐 보내는거 
+					tr=proof(hd,bd,header);
 				}
-			}
-			int tr;
-			std::string hd="";
-			std::string bd="";
-			catch(std::string prf){
-				std::stringstream hb(prf);
-				std::string tmp;
-				int f=1;
-				while (hb>>tmp;){
-					if(tmp=="*"){
-						f=0;
-						continue;
-					}
-					if(f){
-						hd+=tmp+" ";
-					}
-					else{
-						bd+=tmp+" ";
-					}
-				}
-				tr=proof(hd,bd,header);
 			}
 			if(!tr){
 				std::cout<<" solved\n";
+				botan::hash_to_char(header.hash,header.prev_hash);
 				bcast.add_str("hash",header.hash);
 				bcast.add_bin("version",header.version,4);
 				bcast.add_bin("prev_hash",header.prev_hash,32);
@@ -325,7 +312,7 @@ int main(){
 				botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload);
 				std::stringstream str(st.dt);
 				std::string sstr;
-				std::vecrtor <std::string> TX_ls;
+				std::vector <std::string> TX_ls;
 				int q=-1;
 				while(str>>sstr){
 					if(sstr.substr(1,13)=="WalletAddress"){
@@ -342,6 +329,61 @@ int main(){
 					botan::framing(ifid,addr.node2_mac,addr.node1_mac,payload+TX_ls[i]);
 					botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload+TX_ls[i]);
 					botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload+TX_ls[i]);
+				}
+				int total_cms=0;
+				for(int i=fst;i<=lst;i++){
+					total_cms+=b.retriv_i(tstr(i)+"Commission");
+				}
+				std::stringstream lc(st.dt);
+				int txnum=0;
+				while(lc>>sstr)
+					txnum++;
+				lc.clear();
+				for(int i=0;i<267;i++)
+					lc>>sstr;
+				lc>>sstr;
+				int fst=std::stoi(sstr.substr(0,1));
+				int lst=fst+((txnum/267)-2);
+				for(int i=fst;i<=lst;i++){ //UTXO(std::string addr,int v,std::string In_ID,unsigned char p[451],int idx)
+					int nd=1;
+					while(nd<5){
+						if(st.retriv_s(tstr(i)+"WalletAddress")==Get_addr(nd)){
+							break;
+						}
+						else
+							nd++;
+					}
+					int balance=0;
+					unsigned char pb_[451]={0};
+					std::ifstream pb("../node"+tstr(nd)+"/pub",std::ios::binary);
+					pb.read(reinterpret_cast<char*>(pb_), 451);
+					int j1=0;
+					for(int j=0;j<utxo_ls.size();j++){
+						if(utxo_ls[j]->UTXO_ID==st.retriv_s(tstr(i)+"InputUtxoId")){
+							balance=utxo_ls[j]->value-(st.retriv_i(tstr(i)+"Value")+st.retriv_i(tstr(i)+"Commission")); //utxo값 - 출력값+수수료 = 잔금
+							j1=j;
+							break;
+						}
+					}
+					utxo_ls.push_back(new UTXO(st.retriv_s(tstr(i)+"WalletAddress"),st.retriv_i(tstr(i)+"Value"),st.retriv_s(tstr(i)+"InputUtxoId"),pb_,i));
+					if(balance!=0){
+						utxo_ls[j1]->value=balance;
+					}
+					else
+						utxo_ls.erase(utxo_ls.begin() + j1);
+					nd=1;
+					while(nd<5){
+						if(st.retriv_s("0WalletAddress")==Get_addr(nd)){
+							break;
+						}
+						else
+							nd++;
+					}
+					if(i==fst){
+						std::ifstream pb2("../node"+tstr(nd)+"/pub",std::ios::binary);
+						pb2.read(reinterpret_cast<char*>(pb_), 451);
+						utxo_ls.push_back(new UTXO(st.retriv_s("0WalletAddress"),total_cms+10,"coinbase",pb_,i));  //gemini한테 물으며 오류찾기 할 시간
+					}
 				}
 			}
 			else{
@@ -369,18 +411,20 @@ int main(){
 					unsigned char pb_[451]={0};
 					std::ifstream pb("../node"+tstr(nd)+"/pub",std::ios::binary);
 					pb.read(reinterpret_cast<char*>(pb_), 451);
+					int j1=0;
 					for(int j=0;j<utxo_ls.size();j++){
 						if(utxo_ls[j]->UTXO_ID==b.retriv_s(tstr(i)+"InputUtxoId")){
 							balance=utxo_ls[j]->value-(b.retriv_i(tstr(i)+"Value")+b.retriv_i(tstr(i)+"Commission")); //utxo값 - 출력값+수수료 = 잔금
+							j1=j;
 							break;
 						}
 					}
-					utxo_ls.push_back(new UTXO(b.retriv_s(tstr(i)+"WalletAddress"),b.retriv_i(tstr(i)+"Value"),b.retriv_s(tstr(i)+"InputUtxoId"),pb_,i);
+					utxo_ls.push_back(new UTXO(b.retriv_s(tstr(i)+"WalletAddress"),b.retriv_i(tstr(i)+"Value"),b.retriv_s(tstr(i)+"InputUtxoId"),pb_,i));
 					if(balance!=0){
-						utxo_ls[j]->value=balnce;
+						utxo_ls[j1]->value=balance;
 					}
 					else
-						utxo_ls.erase(utxo_ls.begin() + j);
+						utxo_ls.erase(utxo_ls.begin() + j1);
 					nd=1;
 					while(nd<5){
 						if(b.retriv_s("0WalletAddress")==Get_addr(nd)){
@@ -389,13 +433,16 @@ int main(){
 						else
 							nd++;
 					}
-					std::ifstream pb("../node"+tstr(nd)+"/pub",std::ios::binary);
-					pb.read(reinterpret_cast<char*>(pb_), 451);
-					utxo_ls.push_back(new UTXO(b.retriv_s("0WalletAddress"),total_cms+10,"coinbase",pb_,i);
+					if(i==fst){
+						std::ifstream pb2("../node"+tstr(nd)+"/pub",std::ios::binary);
+						pb2.read(reinterpret_cast<char*>(pb_), 451);
+						utxo_ls.push_back(new UTXO(b.retriv_s("0WalletAddress"),total_cms+10,"coinbase",pb_,i));
+					}
 				}	
 			}
 			bcast.dt="";
 			st.dt="";
+			first=1;
 		}
 		else{
 			std::cout<<"port error";
