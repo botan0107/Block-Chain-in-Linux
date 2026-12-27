@@ -302,6 +302,8 @@ int main(){
 					not_recv=0;
 					std::string bd=get_block_body(hd.substr(0,8));
 					tr=proof(hd,bd,header);
+					if(tr==0)
+						not_recv=1;
 				}
 			}
 			botan::solve(header);
@@ -312,6 +314,8 @@ int main(){
 					not_recv=0;
 					std::string bd=get_block_body(hd.substr(0,8));
 					tr=proof(hd,bd,header);
+					if(tr==0)
+						not_recv=1;
 				}
 			}
 			if(!tr){
