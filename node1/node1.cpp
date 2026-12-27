@@ -9,6 +9,15 @@
 #include <ctime>
 #include <fstream>
 #include <vector>
+bool Is_int(std::string tmp) {
+	size_t a;
+	int b= std::stoi(tmp, &a);
+	if (tmp.size() != a)
+		return false;
+	else {
+		return true;
+	}
+}
 std::string tstr(int a){
 	return std::to_string(a);
 }
@@ -140,7 +149,7 @@ int proof(std::string hd_p,std::string bd_p,botan::Header crt){
 	if(i!=6)
 		return 0;
 	ck_s.retriv_b("0Signature",c);
-	if(!(((ck_s.retriv_s("0WalletAddress")==addr.node1_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node2_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node3_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node4_addr))&&(ck_s.retriv_i("0Value")==10)&&(ck_s.retriv_s("0UtxoId")==botan::sha32(ck_s.retriv_s("0WalletAddress")+std::to_string(ck_s.retriv_i("0Value"))))&&(ck_s.retriv_s("0InputUtxoId")=="coinbase")&&(std::memcmp(empty_sig,c,256)==0)&&(ck_s.retriv_i("0Commission")==0)))	
+	if(!(((ck_s.retriv_s("0WalletAddress")==addr.node1_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node2_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node3_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node4_addr))&&(ck_s.retriv_i("0Value")==10)&&(ck_s.retriv_s("0UtxoId")==botan::sha32(ck_s.retriv_s("0WalletAddress")+std::to_string(ck_s.retriv_i("0Value"))+"0"))&&(ck_s.retriv_s("0InputUtxoId")=="coinbase")&&(std::memcmp(empty_sig,c,256)==0)&&(ck_s.retriv_i("0Commission")==0)))	
 		return 0;
 	unsigned char merkleroot[32];
 	botan::hash_to_char(botan::merkle_tree(st.dt,txnum/267),merkleroot);
@@ -150,7 +159,9 @@ int proof(std::string hd_p,std::string bd_p,botan::Header crt){
 	for(int i=0;i<267;i++)
 		bd>>t;
 	bd>>t;
-	int fst=std::stoi(t.substr(0,1));
+	size_t ps;
+	std::stoi(t,&ps);
+	int fst=std::stoi(t.substr(0,static_cast<int>(ps)));
 	int lst=fst+((txnum/267)-2);
 	std::vector <std::string> in_id;  //한 블록에서 같은 UTXO를 2번이상 사용하면 검증 실패
 	for(int i=fst;i<=lst;i++){
@@ -332,7 +343,9 @@ int main(){
 				for(int i=0;i<267;i++)
 					lc>>sstr;
 				lc>>sstr;
-				int fst=std::stoi(sstr.substr(0,1));
+				size_t ps;
+				std::stoi(t,&ps);
+				int fst=std::stoi(sstr.substr(0,static_cast<int>(ps)));
 				int lst=fst+((txnum/267)-2);
 				int total_cms=0;
 				for(int i=fst;i<=lst;i++){
