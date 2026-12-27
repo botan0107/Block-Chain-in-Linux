@@ -113,6 +113,14 @@ int proof(std::string hd_p,std::string bd_p,botan::Header crt){
 	ck_s.retriv_b("nonce",ck.nonce);
 	ck_s.retriv_b("header_b",ck.header_b);
 	ck.hash=ck_s.retriv_s("hash");
+	std::string backup_hash=ck.hash;
+	unsigned char backup_nonce[4];
+	ck_s.retriv_b("nonce",backup_nonce);
+	if(backup_hash!=botan::solve(ck))
+		return 0;
+	std::cout<<"-> proof의 solve\n";
+	if(0!=std::memcmp(backup_nonce,ck.nonce,4))
+		return 0;
 	if(std::memcmp(crt.prev_hash,ck.prev_hash,32)!=0)		//이전해시
 		return 0;
 	unsigned int timen=time(nullptr);
