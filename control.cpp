@@ -136,7 +136,7 @@ int main(){
 						break;
 				}
 				utxo_his_in>>his;
-				std::string cmd="printf "+ st.retriv_s(std::to_string(idx)+"UtxoId") +" | openssl dgst -sign ./node"+std::to_string(wn)+"/prv > ./node"+std::to_string(wn)+"/sig"; //여기부터 보면됨 거래역사만들고 하려하는데 생각해보니 같은거래에 한명이 여러번 쓰면 sig가 여러개여야 하는데 덮어쓰기만 하네 
+				std::string cmd="printf "+ st.retriv_s(std::to_string(idx)+"UtxoId") +" | openssl dgst -sign ./node"+std::to_string(wn)+"/prv > ./node"+std::to_string(wn)+"/sig"; //여기부터 보면됨 거래역사만들고 하려하는데 생각해보니 같은거래에 한명이 여러번 쓰면 sig가 여러개여야 하는데 덮어쓰기만 하네 다른 오류드은 chatgpt에있음 
 				system(cmd.c_str());
 				std::ifstream in2("./node"+std::to_string(wn)+"/sig", std::ios::binary);
 				unsigned char array[256];
