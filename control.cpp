@@ -91,10 +91,10 @@ int main(){
 				break;
 			}
 			case 2:{
+				int wn=1;
 				while(1){
 					std::cout<<"wallet adress: ";
 					std::cin>> tmp;
-					int wn=1;
 					while(wn<5){
 						if(Get_addr(wn)==tmp)
 							break;
