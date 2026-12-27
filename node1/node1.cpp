@@ -157,7 +157,7 @@ int proof(std::string hd_p,std::string bd_p,botan::Header crt){
 	if(i!=6)
 		return 0;
 	ck_s.retriv_b("0Signature",c);
-	if(!(((ck_s.retriv_s("0WalletAddress")==addr.node1_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node2_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node3_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node4_addr))&&(ck_s.retriv_i("0Value")==10)&&(ck_s.retriv_s("0UtxoId")==botan::sha32(ck_s.retriv_s("0WalletAddress")+std::to_string(ck_s.retriv_i("0Value"))+"0"))&&(ck_s.retriv_s("0InputUtxoId")=="coinbase")&&(std::memcmp(empty_sig,c,256)==0)&&(ck_s.retriv_i("0Commission")==0)))	
+	if(!(((ck_s.retriv_s("0WalletAddress")==addr.node1_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node2_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node3_addr)||(ck_s.retriv_s("0WalletAddress")==addr.node4_addr))&&(ck_s.retriv_i("0Value")==10)&&(ck_s.retriv_s("0InputUtxoId")=="coinbase")&&(std::memcmp(empty_sig,c,256)==0)&&(ck_s.retriv_i("0Commission")==0)))	
 		return 0;
 	unsigned char merkleroot[32];
 	botan::hash_to_char(botan::merkle_tree(st.dt,txnum/267),merkleroot);
@@ -288,7 +288,7 @@ int main(){
 			}
 			if(tx_num<4)
 				continue;
-			fst=1;
+			first=1;
 			header.init_timestamp(std::time(nullptr));
 			tmp=botan::merkle_tree(st.dt,tx_num);
 			botan::hash_to_char(tmp,header.merkle_root);
@@ -386,10 +386,14 @@ int main(){
 					}
 					utxo_ls.push_back(new UTXO(st.retriv_s(tstr(i)+"WalletAddress"),st.retriv_i(tstr(i)+"Value"),st.retriv_s(tstr(i)+"InputUtxoId"),pb_,i));
 					if(balance!=0){
-						utxo_ls[j1]->value=balance;
-					}
-					else
+						utxo_ls.push_back(new UTXO(utxo_ls[j1]->address,balance, utxo_ls[j1]->UTXO_ID,utxo_ls[j1]->pubkey,idx++));
+						delete utxo_ls[j1];
 						utxo_ls.erase(utxo_ls.begin() + j1);
+					}
+					else{
+						delete utxo_ls[j1];
+						utxo_ls.erase(utxo_ls.begin() + j1);
+					}
 					nd=1;
 					while(nd<5){
 						if(st.retriv_s("0WalletAddress")==Get_addr(nd)){
@@ -440,11 +444,15 @@ int main(){
 					}
 					utxo_ls.push_back(new UTXO(b.retriv_s(tstr(i)+"WalletAddress"),b.retriv_i(tstr(i)+"Value"),b.retriv_s(tstr(i)+"InputUtxoId"),pb_,i));
 					if(balance!=0){
-						utxo_ls[j1]->value=balance;
-					}
-					else
+    					utxo_ls.push_back(new UTXO(utxo_ls[j1]->address,balance, utxo_ls[j1]->UTXO_ID,utxo_ls[j1]->pubkey,idx++));
+						delete utxo_ls[j1];
 						utxo_ls.erase(utxo_ls.begin() + j1);
-					nd=1;
+					}
+					else{
+						utxo_ls.erase(utxo_ls.begin() + j1);
+						delete utxo_ls[j1];
+					}
+						nd=1;
 					while(nd<5){
 						if(b.retriv_s("0WalletAddress")==Get_addr(nd)){
 							break;
