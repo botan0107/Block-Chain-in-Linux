@@ -30,7 +30,7 @@ public:
 	UTXO(std::string addr,int v,std::string In_ID,unsigned char p[451],int idx){
 		address=addr;
 		value=v;
-		UTXO_ID=sha32(address+std::to_string(value)+std::to_string(idx));	
+		UTXO_ID=botan::sha32(address+std::to_string(value)+std::to_string(idx));	
 		IN_UTXO_ID=In_ID;
 		std::memcpy(pubkey,p,451);
 	}
@@ -92,8 +92,8 @@ std::string Get_addr(int i){
 }
 
 strt ck_s;
-Header ck;
-int proof(std::string hd_p,std::string bd_p,Header crt){
+botan::Header ck;
+int proof(std::string hd_p,std::string bd_p,botan::Header crt){
 	ck_s.dt=hd_p+bd_p;
 	ck_s.retriv_b("version",ck.version);
 	ck_s.retriv_b("prev_hash",ck.prev_hash);
@@ -104,7 +104,7 @@ int proof(std::string hd_p,std::string bd_p,Header crt){
 	ck_s.retriv_b("nonce",ck.nonce);
 	ck_s.retriv_b("header_b",ck.header_b);
 	ck.hash=ck_s.retriv_s("hash");
-	if(crt.prev_hash!=ck.prev_hash)		//이전해시
+	if(std::memcmp(crt.prev_hash,ck.prev_hash,32)!=0)		//이전해시
 		return 0;
 	unsigned int timen=time(nullptr);
 	unsigned int timem[4]={0};
@@ -216,9 +216,10 @@ int main(){
 	pb.read(reinterpret_cast<char*>(pb_), 451);
  	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase",pb_,0));
 	pb.close();
-	int fst=1;
+	int first=1;
+	int not_recv=1;
 	while(1){
-		int tr;
+		int tr=0;
 		std::string hd="";
 		std::string bd="";
 		usleep(100000);
@@ -244,9 +245,6 @@ int main(){
 			std::string tmp="";
 			int i=0;
 			if(first){ //coinbase 거래
-				unsigned char 1pb[451]={0};
-				std::ifstream 1pbf("../node1/pub",std::ios::binary);
-				1pbf.read(reinterpret_cast<char*>(1pb), 451);
 				st.add_str("0WalletAddress",addr.node1_addr);
 				st.add_int("0Value",10);
 				st.add_str("0UtxoId",botan::sha32(st.retriv_s("0WalletAddress")+tstr(st.retriv_i("0Value"))+"0"));
@@ -330,20 +328,20 @@ int main(){
 					botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload+TX_ls[i]);
 					botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload+TX_ls[i]);
 				}
-				int total_cms=0;
-				for(int i=fst;i<=lst;i++){
-					total_cms+=b.retriv_i(tstr(i)+"Commission");
-				}
 				std::stringstream lc(st.dt);
-				int txnum=0;
-				while(lc>>sstr)
-					txnum++;
-				lc.clear();
 				for(int i=0;i<267;i++)
 					lc>>sstr;
 				lc>>sstr;
 				int fst=std::stoi(sstr.substr(0,1));
 				int lst=fst+((txnum/267)-2);
+				int total_cms=0;
+				for(int i=fst;i<=lst;i++){
+					total_cms+=st.retriv_i(tstr(i)+"Commission");
+				}
+				int txnum=0;
+				while(lc>>sstr)
+					txnum++;
+				lc.clear();
 				for(int i=fst;i<=lst;i++){ //UTXO(std::string addr,int v,std::string In_ID,unsigned char p[451],int idx)
 					int nd=1;
 					while(nd<5){
