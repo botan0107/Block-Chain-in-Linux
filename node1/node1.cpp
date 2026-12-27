@@ -69,10 +69,11 @@ std::string has_recv(){  //파일 객체 전역이여서 읽었던 #포트 패�
 			}
 			return rt;
 		}	
-		return "";
 	}
+	return "";
 }
 std::string get_block_body(std::string b_port){
+	usleep(100000);
 	std::string tmp;
 	std::string body="";
 	while(i_f>>tmp){
@@ -92,7 +93,7 @@ int get_value(std::string input_id){
 	}
 }
 std::string Get_addr(int i){
-	std::string cmd="cat node"+std::to_string(i)+"/addr";
+	std::string cmd="cat ../node"+std::to_string(i)+"/addr";
 		FILE * f=popen(cmd.c_str(),"r");
 		char buffer[9];
 		fgets(buffer,sizeof(buffer),f);
@@ -284,6 +285,8 @@ int main(){
 					not_recv=0;
 					std::string bd=get_block_body(hd.substr(0,8));
 					tr=proof(hd,bd,header);
+					if(tr==0)
+						not_recv=1;
 				}
 			}
 			if(tx_num<4)
@@ -354,6 +357,10 @@ int main(){
 				size_t ps;
 				std::stoi(sstr,&ps);
 				int fst=std::stoi(sstr.substr(0,static_cast<int>(ps)));
+				lc.clear();
+				int txnum=0;
+				while(lc>>sstr)
+					txnum++;
 				int lst=fst+((txnum/267)-2);
 				int total_cms=0;
 				for(int i=fst;i<=lst;i++){
@@ -386,7 +393,7 @@ int main(){
 					}
 					utxo_ls.push_back(new UTXO(st.retriv_s(tstr(i)+"WalletAddress"),st.retriv_i(tstr(i)+"Value"),st.retriv_s(tstr(i)+"InputUtxoId"),pb_,i));
 					if(balance!=0){
-						utxo_ls.push_back(new UTXO(utxo_ls[j1]->address,balance, utxo_ls[j1]->UTXO_ID,utxo_ls[j1]->pubkey,idx++));
+						utxo_ls.push_back(new UTXO(utxo_ls[j1]->address,balance, utxo_ls[j1]->UTXO_ID,utxo_ls[j1]->pubkey,i++));
 						delete utxo_ls[j1];
 						utxo_ls.erase(utxo_ls.begin() + j1);
 					}
@@ -417,6 +424,15 @@ int main(){
 				std::memcpy(header.prev_hash,phash,32);
 				strt b;
 				b.dt=bd;
+				int txnum=0;
+				std::string sstr;
+				std::stringstream lc(b.dt);
+				while(lc>>sstr)
+					txnum++;
+				size_t ps;
+				std::stoi(sstr,&ps);
+				int fst=std::stoi(sstr.substr(0,static_cast<int>(ps)));
+				int lst=fst+((txnum/267)-2);
 				int total_cms=0;
 				for(int i=fst;i<=lst;i++){
 					total_cms+=b.retriv_i(tstr(i)+"Commission");
@@ -444,7 +460,7 @@ int main(){
 					}
 					utxo_ls.push_back(new UTXO(b.retriv_s(tstr(i)+"WalletAddress"),b.retriv_i(tstr(i)+"Value"),b.retriv_s(tstr(i)+"InputUtxoId"),pb_,i));
 					if(balance!=0){
-    					utxo_ls.push_back(new UTXO(utxo_ls[j1]->address,balance, utxo_ls[j1]->UTXO_ID,utxo_ls[j1]->pubkey,idx++));
+    					utxo_ls.push_back(new UTXO(utxo_ls[j1]->address,balance, utxo_ls[j1]->UTXO_ID,utxo_ls[j1]->pubkey,i++));
 						delete utxo_ls[j1];
 						utxo_ls.erase(utxo_ls.begin() + j1);
 					}
@@ -472,6 +488,8 @@ int main(){
 			first=1;
 		}
 		else{
+			if(port=="#")
+				continue;
 			std::cout<<"port error";
 			exit(0);
 		}	
