@@ -91,15 +91,21 @@ int main(){
 				break;
 			}
 			case 2:{
-				std::cout<<"wallet adress: ";
-				std::cin>> tmp;
-				st.add_str(std::to_string(idx)+"WalletAddress",tmp);
-				int wn=1;
-				while(wn<5){
-					if(Get_addr(wn)==tmp)
+				while(1){
+					std::cout<<"wallet adress: ";
+					std::cin>> tmp;
+					int wn=1;
+					while(wn<5){
+						if(Get_addr(wn)==tmp)
+							break;
+						wn++;
+					}
+					if(wn==5)
+						std::cout<<"no such address, enter again\n";
+					else
 						break;
-					wn++;
 				}
+				st.add_str(std::to_string(idx)+"WalletAddress",tmp);
 				std::cout<<"value: ";
 				std::cin>> tmp;
 				st.add_int(std::to_string(idx)+"Value",std::stoi(tmp));
