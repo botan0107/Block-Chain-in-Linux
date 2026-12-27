@@ -352,7 +352,7 @@ int main(){
 					lc>>sstr;
 				lc>>sstr;
 				size_t ps;
-				std::stoi(t,&ps);
+				std::stoi(sstr,&ps);
 				int fst=std::stoi(sstr.substr(0,static_cast<int>(ps)));
 				int lst=fst+((txnum/267)-2);
 				int total_cms=0;
