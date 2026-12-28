@@ -310,7 +310,7 @@ std::string get_cnt() {
 
     return "";
 }
-
+std::ofstream utxo_his("utxo_h");
 int main() {
     botan::socket();
 
@@ -499,10 +499,10 @@ int main() {
             }
             std::cout<<"local block final utxoset: \n";
             for(int i=0;i<utxo_ls.size();i++){
-                std::cout<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
-                std::cout<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
-                std::cout<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
-                std::cout<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
+                utxo_his<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
+                utxo_his<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
+                utxo_his<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
+                utxo_his<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
             }
             bcast.dt = "";
             st.dt = "";
@@ -640,10 +640,10 @@ int main() {
         }
         std::cout<<"external block final utxoset: \n";
         for(int i=0;i<utxo_ls.size();i++){
-            std::cout<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
-            std::cout<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
-            std::cout<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
-            std::cout<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
+                utxo_his<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
+                utxo_his<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
+                utxo_his<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
+                utxo_his<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
         }
         bcast.dt = "";
         st.dt = "";
