@@ -39,7 +39,6 @@ public:
     std::string UTXO_ID = "";
     std::string IN_UTXO_ID = "";
     std::string pub;
-    int commission = 0;
     unsigned char pubkey[451] = {0};
 
     UTXO(std::string addr, int v, std::string In_ID, unsigned char p[451], int idx) {
@@ -445,7 +444,7 @@ int main() {
             for(int i=0;i<TX_ls.size();i++){
                 std::cout<<TX_ls[i]<<"\n";
             }
-            payload = header.hash.substr(0, 8) + " ";
+            payload = "#"+header.hash.substr(0, 8) + " ";
             std::cout<<"locat payload: "<<payload<<"\n";
             for (int i = 0; i < TX_ls.size(); i++) {
                 botan::framing(ifid, addr.node2_mac, addr.node1_mac, payload + TX_ls[i]);
