@@ -168,27 +168,17 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     ck.hash = ck_s.retriv_s("hash");
     std::string backup_hash = ck.hash;
     ck.init();
-    std::cout<<"backup_hash: "<<backup_hash<<"\nHDproof return hash: "<<botan::HDproof(ck)<<"\n";
-    if (backup_hash != botan::HDproof(ck)) {
-        std::cout << "proof fail: HDproof mismatch\n";
+    if (backup_hash != botan::HDproof(ck)) 
         return 0;
-    }
-    if (std::memcmp(crt.prev_hash, ck.prev_hash, 32) != 0) { //이전해시
-        std::cout << "proof fail: prev_hash mismatch\n";
+    if (std::memcmp(crt.prev_hash, ck.prev_hash, 32) != 0)  //이전해시
         return 0;
-    }
     unsigned int timec = time(nullptr);
     unsigned int timep;
     timep=(static_cast<unsigned int>(ck.timestamp[3]) << 24)|(static_cast<unsigned int>(ck.timestamp[2]) << 16)|(static_cast<unsigned int>(ck.timestamp[1]) << 8)|(static_cast<unsigned int>(ck.timestamp[0]));
-    if ((timec-timep)>120) {
-        std::cout << "proof fail: timestamp out of range\n";
+    if ((timec-timep)>120) 
         return 0;
-    }
-    std::cout<<"timec timep: "<<timec<<" "<<timep<<"\n";
-    if (ck.target_i != crt.target_i) {
-        std::cout << "proof fail: target_i mismatch\n";
+    if (ck.target_i != crt.target_i) 
         return 0;
-    }
     //코인베이스 검사
     unsigned char c[256];
     std::stringstream bd(bd_p);
@@ -213,11 +203,8 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         if (t == "0Commission")
             i++;
     }
-    if (i != 6) {
-        std::cout << "proof fail: coinbase field count != 6\n";
+    if (i != 6) 
         return 0;
-    }
-    std::cout<<"i: "<<i<<"\n";
     ck_s.retriv_b("0Signature", c);
     if (!(((ck_s.retriv_s("0WalletAddress") == addr.node1_addr) ||
            (ck_s.retriv_s("0WalletAddress") == addr.node2_addr) ||
@@ -230,44 +217,31 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         std::cout << "proof fail: coinbase condition invalid\n";
         return 0;
     }
-    std::cout<<"im reading here\n";
     unsigned char merkleroot[32];
     botan::hash_to_char(botan::merkle_tree(bd_p,(txnum / 267)), merkleroot);
-    if (0 != std::memcmp(merkleroot, ck.merkle_root, 32)) {
-        std::cout << "proof fail: merkle_root mismatch\n";
+    if (0 != std::memcmp(merkleroot, ck.merkle_root, 32)) 
         return 0;
-    }
     bd.clear();
     bd.seekg(0);
     int fst, lst;
     Get_fst_lst(bd_p, &fst, &lst);
     for (int i = fst; i <= lst; i++) {
-        if(ck_s.retriv_s(tstr(i)+"UtxoId")!=botan::sha32(ck_s.retriv_s(tstr(i)+"WalletAddress")+tstr(ck_s.retriv_i(tstr(i)+"Value"))+tstr(i))) {
-            std::cout << "proof fail: UtxoId hash mismatch at tx " << i << "\n";
+        if(ck_s.retriv_s(tstr(i)+"UtxoId")!=botan::sha32(ck_s.retriv_s(tstr(i)+"WalletAddress")+tstr(ck_s.retriv_i(tstr(i)+"Value"))+tstr(i))) 
             return 0;
-        }
     }
-    std::cout<<"im reading here\n";
     std::vector<std::string> in_id; //한 블록에서 같은 UTXO를 2번이상 사용하면 검증 실패
     for (int i = fst; i <= lst; i++) {
         for (int j = 0; j < in_id.size(); j++) {
-            if (in_id[j] == ck_s.retriv_s(tstr(i) + "InputUtxoId")) {
-                std::cout << "proof fail: duplicate InputUtxoId at tx " << i << "\n";
+            if (in_id[j] == ck_s.retriv_s(tstr(i) + "InputUtxoId")) 
                 return 0;
-            }
         }
         in_id.push_back(ck_s.retriv_s(tstr(i) + "InputUtxoId"));
-    }
-    for(int i=0;i<in_id.size();i++){
-        std::cout<<"in_id["<<i<<"]: "<<in_id[i]<<"\n";
     }
     for (int i = fst; i <= lst; i++) { //각 거래에서 utxo값이 거래 값+수수료 보다 적으면 검증 실패
         for (int j = 0; j < utxo_ls.size(); j++) {
             if (utxo_ls[j]->UTXO_ID == ck_s.retriv_s(tstr(i) + "InputUtxoId")) {
-                if (utxo_ls[j]->value <(ck_s.retriv_i(tstr(i) + "Value") + ck_s.retriv_i(tstr(i) + "Commission"))) {
-                    std::cout << "proof fail: insufficient UTXO value at tx " << i << "\n";
+                if (utxo_ls[j]->value <(ck_s.retriv_i(tstr(i) + "Value") + ck_s.retriv_i(tstr(i) + "Commission")))
                     return 0;
-                }
             }
         }
     }
@@ -290,10 +264,8 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         char buffer[100];
         fgets(buffer, sizeof(buffer), f);
         pclose(f);
-        if (!("Verified OK" == std::string(reinterpret_cast<const char *>(buffer), 11))) {
-            std::cout << "proof fail: signature verification failed at tx " << i << "\n";
+        if (!("Verified OK" == std::string(reinterpret_cast<const char *>(buffer), 11))) 
             return 0;
-        }
     }
     std::cout<<"im reading here\n";
     return 1;
