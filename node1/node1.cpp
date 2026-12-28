@@ -236,6 +236,11 @@ int main(){
 	pb.read(reinterpret_cast<char*>(pb_), 451);
  	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase",pb_,0));
 	pb.close();
+	std::ofstream utxo_his_out("utxo_history");
+	utxo_his_out>>"621cebc5\n./node1/\n";
+	utxo_his_out.flush();
+	std::ifstream utxo_his_in("utxo_history");
+	std::string his;
 	int first=1;
 	int not_recv=1;
 	while(1){
@@ -414,9 +419,10 @@ int main(){
 							nd++;
 					}
 					if(i==fst){
-						std::ifstream pb2("../node"+tstr(nd)+"/pub",std::ios::binary);
+						utxo_his_in.seekg(0,std::ios::beg);
+						std::ifstream pb2("./pub",std::ios::binary);
 						pb2.read(reinterpret_cast<char*>(pb_), 451);
-						utxo_ls.push_back(new UTXO(st.retriv_s("0WalletAddress"),total_cms+10,"coinbase",pb_,i));  //gemini한테 물으며 오류찾기 할 시간
+						utxo_ls.push_back(new UTXO(st.retriv_s("0WalletAddress"),total_cms+10,"coinbase",pb_,i));  //채굴자가 노드 본인이여서 본인 공개키 넣음
 					}
 				}
 			}
