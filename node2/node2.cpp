@@ -168,11 +168,9 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     std::string backup_hash = ck.hash;
     ck.init();
     if (backup_hash != botan::HDproof(ck)) {
-        std::cout<<"resolved hash identify fail\n";
         return 0;
     }
     if (std::memcmp(crt.prev_hash, ck.prev_hash, 32) != 0){  //이전해시
-        std::cout<<"prev_hash identify fail\n";
         return 0;
     }
     unsigned int timec = time(nullptr);
@@ -180,11 +178,9 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     timep=(static_cast<unsigned int>(ck.timestamp[3]) << 24)|(static_cast<unsigned int>(ck.timestamp[2]) << 16)|(static_cast<unsigned int>(ck.timestamp[1]) << 8)|(static_cast<unsigned int>(ck.timestamp[0]));
     //시간은 임시로 뻄 
     // if ((timec-timep)>120){ 
-    //     std::cout<<"timestamp fail\n";
     //     return 0;
     // }
     if (ck.target_i != crt.target_i) {
-        std::cout<<"target identify fail\n";   
         return 0;
     }
     //코인베이스 검사
@@ -212,7 +208,6 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
             i++;
     }
     if (i != 6) {
-        std::cout<<"coinbase format fail\n";
         return 0;
     }
     ck_s.retriv_b("0Signature", c);
@@ -224,13 +219,11 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
           (ck_s.retriv_s("0InputUtxoId") == "coinbase") &&
           (std::memcmp(empty_sig, c, 256) == 0) &&
           (ck_s.retriv_i("0Commission") == 0))) {
-        std::cout << "coinbase condition invalid\n";
         return 0;
     }
     unsigned char merkleroot[32];
     botan::hash_to_char(botan::merkle_tree(bd_p,(txnum / 267)), merkleroot);
     if (0 != std::memcmp(merkleroot, ck.merkle_root, 32)){
-        std::cout<<"invalid merkleroot\n";
         return 0;
     }
     bd.clear();
@@ -239,7 +232,6 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     Get_fst_lst(bd_p, &fst, &lst);
     for (int i = fst; i <= lst; i++) {
         if(ck_s.retriv_s(tstr(i)+"UtxoId")!=botan::sha32(ck_s.retriv_s(tstr(i)+"WalletAddress")+tstr(ck_s.retriv_i(tstr(i)+"Value"))+tstr(i))){ 
-            std::cout<<"invalid utxo id\n";
             return 0;
         }
     }
@@ -247,7 +239,6 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     for (int i = fst; i <= lst; i++) {
         for (int j = 0; j < in_id.size(); j++) {
             if (in_id[j] == ck_s.retriv_s(tstr(i) + "InputUtxoId")){
-                std::cout<<"double spend\n";
                 return 0;
             }
         }
@@ -261,7 +252,6 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
             }
         }
     }
-    std::cout<<"if you see this, error cause is not above process\n";
     unsigned char signature[256] = {0};
     for (int i = fst; i <= lst; i++) { //서명 검증
         ck_s.retriv_b(tstr(i) + "Signature", signature);
@@ -282,7 +272,6 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         fgets(buffer, sizeof(buffer), f);
         pclose(f);
         if (!("Verified OK" == std::string(reinterpret_cast<const char *>(buffer), 11))){ 
-            std::cout<<"invalid sig\n";
             return 0;
         }
     }
@@ -364,48 +353,36 @@ int main() {
             while (ss >> tmp)
                 i++;
             int tx_num = i / 267;
-            std::cout << std::dec << "\ni: " << i << "\n";
             hd = has_recv();
             if (hd != "") {
-                std::cout<<"has_recv() executed\n";
                 bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
-                    std::cout<<"goto executed\n";
                     goto External_Block_proof;
                 }
-                std::cout<<"proof fail\n";
             }
             if (tx_num < 2+plus)
                 continue;
-            std::cout<<"tx num needed: "<<plus+2<<"\n";
             header.init_timestamp(std::time(nullptr));
             tmp = botan::merkle_tree(st.dt, tx_num);
             botan::hash_to_char(tmp, header.merkle_root);
             header.init();
             hd = has_recv();
             if (hd != "") {
-                std::cout<<"has_recv() executed\n";
                 bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
-                    std::cout<<"goto executed\n";
                     goto External_Block_proof;
                 }
-                std::cout<<"proof fail\n";
             }
 
             botan::solve(header);
             header.init();
             hd = has_recv();
             if (hd != "") {
-                std::cout<<"has_recv() executed\n";
                 bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
-                    std::cout<<"goto executed\n";
                     goto External_Block_proof;
                 }
-                std::cout<<"proof fail\n";
             }
-            std::cout << "local solved\n";
             bcast.add_str("hash", header.hash);
             bcast.add_bin("version", header.version, 4);
             bcast.add_bin("prev_hash", header.prev_hash, 32);
@@ -425,12 +402,10 @@ int main() {
             std::stringstream str(st.dt);
             std::string sstr;
             std::vector<std::string> TX_ls;
-            std::cout<<"local body: "<<std::dec<<st.dt<<"\n";
             int q = 0;
             int num=0;
             while(str>>sstr)
                 num++;
-            std::cout<<"local num: "<<num<<"\n";
             str.clear();
             str.seekg(0);
             for(int j=0;j<num/267;j++){
@@ -440,12 +415,7 @@ int main() {
                     TX_ls[j]+=sstr+" ";        
                 }
             }
-            std::cout<<"\nTX_ls: \n";
-            for(int i=0;i<TX_ls.size();i++){
-                std::cout<<TX_ls[i]<<"\n";
-            }
             payload = "#"+header.hash.substr(0, 8) + " ";
-            std::cout<<"locat payload: "<<payload<<"\n";
             for (int i = 0; i < TX_ls.size(); i++) {
                 botan::framing(ifid, addr.node1_mac, addr.node2_mac, payload + TX_ls[i]);
                 botan::framing(ifid, addr.node3_mac, addr.node2_mac, payload + TX_ls[i]);
@@ -453,12 +423,10 @@ int main() {
             }
             int fst, lst;
             Get_fst_lst(st.dt, &fst, &lst); 
-            std::cout<<"local fst lst: "<<fst<<" "<<lst<<"\n";
             int total_cms = 0;
             for (int i = fst; i <= lst; i++) {
                 total_cms += st.retriv_i(tstr(i) + "Commission");
             }
-            std::cout<<"local_total_cms: "<<total_cms<<"\n";
             for (int i = fst; i <= lst; i++) { //UTXO(std::string addr,int v,std::string In_ID,unsigned char p[451],int idx)
                 int nd = 0;
                 nd = Get_node(st.retriv_s(tstr(i) + "WalletAddress"));
@@ -469,16 +437,13 @@ int main() {
                 int j1 = 0;
                 for (int j = 0; j < utxo_ls.size(); j++) {
                     if (utxo_ls[j]->UTXO_ID == st.retriv_s(tstr(i) + "InputUtxoId")) {
-                        std::cout<<"local balance calculation, TX value: "<<st.retriv_i(tstr(i) + "Value")<<" TX Commission: "<<st.retriv_i(tstr(i) + "Commission")<<"\n";
                         balance = utxo_ls[j]->value -(st.retriv_i(tstr(i) + "Value") + st.retriv_i(tstr(i) + "Commission")); //utxo값 - 출력값+수수료 = 잔금
                         j1 = j;
                         break;
                     }
                 }
-                std::cout<<"utxo_ls["<<j1<<"] balance: "<<balance<<"\n";
                 utxo_ls.push_back(new UTXO(st.retriv_s(tstr(i) + "WalletAddress"),st.retriv_i(tstr(i) + "Value"),st.retriv_s(tstr(i) + "InputUtxoId"), pb_, i));
                 if (balance < 0) {
-                    std::cout << "balance negative num\n";
                     exit(0);
                 }
                 if (balance != 0) {
@@ -497,7 +462,6 @@ int main() {
                     utxo_ls.push_back(new UTXO(addr.node2_addr, total_cms + 10,"coinbase", pb_, i)); //채굴자가 노드 본인이여서 본인 공개키 넣음
                 }
             }
-            std::cout<<"local block final utxoset: \n";
             for(int i=0;i<utxo_ls.size();i++){
                 utxo_his<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
                 utxo_his<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
@@ -514,19 +478,15 @@ int main() {
         }
         else {
             if (port == '#'){
-                std::cout<<"(else)has_recv() executed\n";
                 hd = has_recv();
                 if (hd != "") {
                 bd = get_block_body("#"+hd.substr(5, 8));
-                std::cout<<"(else)body: "<<bd<<"\n";
                     if(proof(hd, bd, header)){
-                        std::cout<<"(else)goto executed\n";
                         goto External_Block_proof;
                     }
                 }
                 continue;
             }
-            std::cout << "port error: "<<port<<"\n";
             exit(0);
         }
         External_Block_proof:
@@ -535,7 +495,6 @@ int main() {
         h.dt = hd;
         strt b;
         b.dt = bd;
-        std::cout<<"external block body: "<<bd<<"\n";
         unsigned char a[4];
         unsigned char b_[32];
         h.retriv_b("version",a);
@@ -570,7 +529,6 @@ int main() {
             num++;
         str.clear();
         str.seekg(0);
-        std::cout<<"external block num: "<<num<<"\n";
         for(int j=0;j<num/267;j++){
             TX_ls.push_back("");
             for(int i=0;i<267;i++){
@@ -580,7 +538,6 @@ int main() {
         }
 
         payload = "#"+(h.retriv_s("hash")).substr(0, 8) + " ";
-        std::cout<<"external block payload: "<<payload<<"\n";
         for (int i = 0; i < TX_ls.size(); i++) {
             botan::framing(ifid, addr.node1_mac, addr.node2_mac, payload + TX_ls[i]);
             botan::framing(ifid, addr.node3_mac, addr.node2_mac, payload + TX_ls[i]);
@@ -596,12 +553,10 @@ int main() {
 
         int fst, lst;
         Get_fst_lst(bd, &fst, &lst);
-        std::cout<<"external block fst, lst: "<<fst<<" "<<lst<<"\n";
         int total_cms = 0;
         for (int i = fst; i <= lst; i++) {
             total_cms += b.retriv_i(tstr(i) + "Commission");
         }
-        std::cout<<"external block total_cms: "<<total_cms<<"\n";
         for (int i = fst; i <= lst; i++) { //UTXO(std::string addr,int v,std::string In_ID,unsigned char p[451],int idx)
             int nd = Get_node(b.retriv_s(tstr(i) + "WalletAddress"));
             int balance = 0;
@@ -616,10 +571,8 @@ int main() {
                     break;
                 }
             }
-            std::cout<<"external utxo_ls["<<i<<"] balance: "<<balance<<"\n";
             utxo_ls.push_back(new UTXO(b.retriv_s(tstr(i) + "WalletAddress"),b.retriv_i(tstr(i) + "Value"),b.retriv_s(tstr(i) + "InputUtxoId"), pb_, i));
             if (balance < 0) {
-                std::cout << "balance negative num\n";
                 exit(0);
             }
             if (balance != 0) {
@@ -639,7 +592,6 @@ int main() {
                 utxo_ls.push_back(new UTXO(b.retriv_s("0WalletAddress"),total_cms + 10, "coinbase", pb_, i));
             }
         }
-        std::cout<<"external block final utxoset: \n";
         for(int i=0;i<utxo_ls.size();i++){
                 utxo_his<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
                 utxo_his<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
