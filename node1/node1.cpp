@@ -430,7 +430,7 @@ int main() {
             botan::framing(ifid, addr.node2_mac, addr.node1_mac, payload);
             botan::framing(ifid, addr.node3_mac, addr.node1_mac, payload);
             botan::framing(ifid, addr.node4_mac, addr.node1_mac, payload);
-            botan::hash_to_char(header.hash, header.prev_hash);
+            // botan::hash_to_char(header.hash, header.prev_hash); //임시로 해놓음 proof테스트하려
             std::stringstream str(st.dt);
             std::string sstr;
             std::vector<std::string> TX_ls;
