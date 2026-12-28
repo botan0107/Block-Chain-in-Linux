@@ -176,15 +176,10 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         std::cout << "proof fail: prev_hash mismatch\n";
         return 0;
     }
-    unsigned int timen = time(nullptr);
-    unsigned char timem[4] = {0};
-
-    for (int i = 0; i < 4; i++) {
-        unsigned int temp = timen << 8 * (3 - i);
-        timem[i] = temp >> 24;
-    }
-
-    if (std::memcmp(ck.timestamp, timem, 3) != 0) { //시간오차가 0초~4분15초 내 인지
+    unsigned int timec = time(nullptr);
+    unsigned int timep;
+    timep=(static_cast<unsigned int>(ck.timestamp[3]) << 24)|(static_cast<unsigned int>(ck.timestamp[2]) << 16)|(static_cast<unsigned int>(ck.timestamp[1]) << 8)|(static_cast<unsigned int>(ck.timestamp[0]));
+    if ((timec-timep)>120) {
         std::cout << "proof fail: timestamp out of range\n";
         return 0;
     }
