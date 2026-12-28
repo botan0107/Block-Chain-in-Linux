@@ -451,8 +451,6 @@ int main() {
             }
 
             std::cout << " solved\n";
-
-            botan::hash_to_char(header.hash, header.prev_hash);
             bcast.add_str("hash", header.hash);
             bcast.add_bin("version", header.version, 4);
             bcast.add_bin("prev_hash", header.prev_hash, 32);
@@ -468,7 +466,7 @@ int main() {
             botan::framing(ifid, addr.node2_mac, addr.node1_mac, payload);
             botan::framing(ifid, addr.node3_mac, addr.node1_mac, payload);
             botan::framing(ifid, addr.node4_mac, addr.node1_mac, payload);
-
+            botan::hash_to_char(header.hash, header.prev_hash);
             std::stringstream str(st.dt);
             std::string sstr;
             std::vector<std::string> TX_ls;
@@ -528,7 +526,10 @@ int main() {
                 }
 
                 utxo_ls.push_back(new UTXO(st.retriv_s(tstr(i) + "WalletAddress"),st.retriv_i(tstr(i) + "Value"),st.retriv_s(tstr(i) + "InputUtxoId"), pb_, i));
-
+                if (balance < 0) {
+                    std::cout << "balance negative num\n";
+                    exit(0);
+                }
                 if (balance != 0) {
                     utxo_ls.push_back(new UTXO(utxo_ls[j1]->address, balance,utxo_ls[j1]->UTXO_ID, utxo_ls[j1]->pubkey, i));
                     delete utxo_ls[j1];
