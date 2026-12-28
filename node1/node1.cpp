@@ -225,26 +225,32 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
           (ck_s.retriv_s("0InputUtxoId") == "coinbase") &&
           (std::memcmp(empty_sig, c, 256) == 0) &&
           (ck_s.retriv_i("0Commission") == 0))) {
-        std::cout << "proof fail: coinbase condition invalid\n";
+        std::cout << "coinbase condition invalid\n";
         return 0;
     }
     unsigned char merkleroot[32];
     botan::hash_to_char(botan::merkle_tree(bd_p,(txnum / 267)), merkleroot);
-    if (0 != std::memcmp(merkleroot, ck.merkle_root, 32)) 
+    if (0 != std::memcmp(merkleroot, ck.merkle_root, 32)){
+        std::cout<<"invalid merkleroot\n";
         return 0;
+    }
     bd.clear();
     bd.seekg(0);
     int fst, lst;
     Get_fst_lst(bd_p, &fst, &lst);
     for (int i = fst; i <= lst; i++) {
-        if(ck_s.retriv_s(tstr(i)+"UtxoId")!=botan::sha32(ck_s.retriv_s(tstr(i)+"WalletAddress")+tstr(ck_s.retriv_i(tstr(i)+"Value"))+tstr(i))) 
+        if(ck_s.retriv_s(tstr(i)+"UtxoId")!=botan::sha32(ck_s.retriv_s(tstr(i)+"WalletAddress")+tstr(ck_s.retriv_i(tstr(i)+"Value"))+tstr(i))){ 
+            std::cout<<"invalid utxo id\n";
             return 0;
+        }
     }
     std::vector<std::string> in_id; //한 블록에서 같은 UTXO를 2번이상 사용하면 검증 실패
     for (int i = fst; i <= lst; i++) {
         for (int j = 0; j < in_id.size(); j++) {
-            if (in_id[j] == ck_s.retriv_s(tstr(i) + "InputUtxoId")) 
+            if (in_id[j] == ck_s.retriv_s(tstr(i) + "InputUtxoId")){
+                std::cout<<"double spend\n";
                 return 0;
+            }
         }
         in_id.push_back(ck_s.retriv_s(tstr(i) + "InputUtxoId"));
     }
@@ -256,6 +262,7 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
             }
         }
     }
+    std::cout<<"if you see this, error cause is not above process\n";
     unsigned char signature[256] = {0};
     for (int i = fst; i <= lst; i++) { //서명 검증
         ck_s.retriv_b(tstr(i) + "Signature", signature);
@@ -275,8 +282,10 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         char buffer[100];
         fgets(buffer, sizeof(buffer), f);
         pclose(f);
-        if (!("Verified OK" == std::string(reinterpret_cast<const char *>(buffer), 11))) 
+        if (!("Verified OK" == std::string(reinterpret_cast<const char *>(buffer), 11))){ 
+            std::cout<<"invalid sig\n";
             return 0;
+        }
     }
     return 1;
 }
@@ -510,6 +519,7 @@ int main() {
                 hd = has_recv();
                 if (hd != "") {
                 bd = get_block_body(hd.substr(5, 8));
+                std::cout<<"(else)body: "<<bd<<"\n";
                     if(proof(hd, bd, header)){
                         std::cout<<"(else)goto executed\n";
                         goto External_Block_proof;
