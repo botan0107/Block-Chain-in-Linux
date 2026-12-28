@@ -436,7 +436,7 @@ int main() {
             std::stringstream str(st.dt);
             std::string sstr;
             std::vector<std::string> TX_ls;
-            std::cout<<"local body: "<<st.dt<<"\n";
+            std::cout<<"local body: "<<std::dec<<st.dt<<"\n";
             int q = 0;
             int num=0;
             while(str>>sstr)
