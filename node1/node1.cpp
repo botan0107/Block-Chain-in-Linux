@@ -333,7 +333,6 @@ int main() {
         p = get_cnt();
         if (p == "")
             continue;
-        std::cout<<"get_cnt(): "<<p<<"\n";
         char port = p[0];
         if (port == '!') {
             std::stringstream mac(p);
