@@ -159,7 +159,6 @@ botan::Header ck;
 
 int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     ck_s.dt = hd_p + bd_p;
-
     ck_s.retriv_b("version", ck.version);
     ck_s.retriv_b("prev_hash", ck.prev_hash);
     ck_s.retriv_b("merkle_root", ck.merkle_root);
@@ -172,14 +171,9 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
 
     std::string backup_hash = ck.hash;
     unsigned char backup_nonce[4];
-
     ck_s.retriv_b("nonce", backup_nonce);
-
-    if (backup_hash != botan::solve(ck))
+    if (backup_hash != botan::HDproof(ck))
         return 0;
-
-    std::cout << "-> proof의 solve\n";
-
     if (0 != std::memcmp(backup_nonce, ck.nonce, 4))
         return 0;
 
@@ -247,7 +241,10 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
 
     int fst, lst;
     Get_fst_lst(bd_p, &fst, &lst);
-
+    for (int i = fst; i <= lst; i++) {
+        if(ck_s.retriv_s(tstr(i)+"UtxoId")!=sha32(ck_s.retriv_s(tstr(i)+"WalletAddress")+tstr(ck_s.retriv_i(tstr(i)+"Value"))+tstr(i)))
+            return 0;
+    }
     std::vector<std::string> in_id; //한 블록에서 같은 UTXO를 2번이상 사용하면 검증 실패
 
     for (int i = fst; i <= lst; i++) {
@@ -532,7 +529,7 @@ int main() {
                 utxo_ls.push_back(new UTXO(st.retriv_s(tstr(i) + "WalletAddress"),st.retriv_i(tstr(i) + "Value"),st.retriv_s(tstr(i) + "InputUtxoId"), pb_, i));
 
                 if (balance != 0) {
-                    utxo_ls.push_back(new UTXO(utxo_ls[j1]->address, balance,utxo_ls[j1]->UTXO_ID, utxo_ls[j1]->pubkey, i++));
+                    utxo_ls.push_back(new UTXO(utxo_ls[j1]->address, balance,utxo_ls[j1]->UTXO_ID, utxo_ls[j1]->pubkey, i));
                     delete utxo_ls[j1];
                     utxo_ls.erase(utxo_ls.begin() + j1);
                 }
@@ -643,7 +640,7 @@ int main() {
             }
 
             if (balance != 0) {
-                utxo_ls.push_back(new UTXO(utxo_ls[j1]->address, balance,utxo_ls[j1]->UTXO_ID, utxo_ls[j1]->pubkey, i++));
+                utxo_ls.push_back(new UTXO(utxo_ls[j1]->address, balance,utxo_ls[j1]->UTXO_ID, utxo_ls[j1]->pubkey, i));
                 delete utxo_ls[j1];
                 utxo_ls.erase(utxo_ls.begin() + j1);
             }
