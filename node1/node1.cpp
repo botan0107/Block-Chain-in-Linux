@@ -9,6 +9,7 @@
 #include <ctime>
 #include <fstream>
 #include <vector>
+#include "../SHA256.hpp"
 
 bool Is_int(std::string tmp) {
     size_t a;
