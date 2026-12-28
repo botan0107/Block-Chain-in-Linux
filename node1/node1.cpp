@@ -580,7 +580,7 @@ int main() {
             }
         }
 
-        payload = h.hash.substr(0, 8) + " ";
+        payload = (h.retriv_s("hash")).substr(0, 8) + " ";
         std::cout<<"external block payload: "<<payload<<"\n";
         for (int i = 0; i < TX_ls.size(); i++) {
             botan::framing(ifid, addr.node2_mac, addr.node1_mac, payload + TX_ls[i]);
