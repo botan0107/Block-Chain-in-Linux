@@ -139,9 +139,9 @@ int main(){
 						ind=j;
 					}
 				}
-				std::string cmd="printf "+ st.retriv_s(std::to_string(idx)+"UtxoId") +" | openssl dgst -sign ./node"+Get_node(utxo_ls[ind]->address)+"/prv > ./node"+Get_node(utxo_ls[ind]->address)+"/sig"; 
+				std::string cmd="printf "+ st.retriv_s(std::to_string(idx)+"UtxoId") +" | openssl dgst -sign ./node"+std::to_string(Get_node(utxo_ls[ind]->address))+"/prv > ./node"+Get_node(utxo_ls[ind]->address)+"/sig"; 
 				system(cmd.c_str());
-				std::ifstream in2("./node"+Get_node(utxo_ls[ind]->address)+"/sig", std::ios::binary);
+				std::ifstream in2("./node"+std::to_string(Get_node(utxo_ls[ind]->address))+"/sig", std::ios::binary);
 				unsigned char array[256];
 				in2.read(reinterpret_cast<char*>(array),256);
 				st.add_bin(std::to_string(idx)+"Signature",array,256);
