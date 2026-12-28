@@ -168,8 +168,10 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     ck.hash = ck_s.retriv_s("hash");
     std::string backup_hash = ck.hash;
     ck.init();
-    if (backup_hash != botan::HDproof(ck)) 
+    if (backup_hash != botan::HDproof(ck)) {
+        std::cout<<"resolved hash identify fail\n";
         return 0;
+    }
     if (std::memcmp(crt.prev_hash, ck.prev_hash, 32) != 0){  //이전해시
         std::cout<<"prev_hash identify fail\n";
         return 0;
@@ -177,10 +179,14 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     unsigned int timec = time(nullptr);
     unsigned int timep;
     timep=(static_cast<unsigned int>(ck.timestamp[3]) << 24)|(static_cast<unsigned int>(ck.timestamp[2]) << 16)|(static_cast<unsigned int>(ck.timestamp[1]) << 8)|(static_cast<unsigned int>(ck.timestamp[0]));
-    if ((timec-timep)>120) 
+    if ((timec-timep)>120){ 
+        std::cout<<"timestamp fail\n";
         return 0;
-    if (ck.target_i != crt.target_i) 
+    }
+    if (ck.target_i != crt.target_i) {
+        std::cout<<"target identify fail\n";   
         return 0;
+    }
     //코인베이스 검사
     unsigned char c[256];
     std::stringstream bd(bd_p);
@@ -205,7 +211,7 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         if (t == "0Commission")
             i++;
     }
-    if (i != 6) 
+    if (i != 6) {
         return 0;
     ck_s.retriv_b("0Signature", c);
     if (!(((ck_s.retriv_s("0WalletAddress") == addr.node1_addr) ||
