@@ -83,18 +83,16 @@ int Get_node(std::string addr1) {
 std::string has_recv() {  //파일 객체 전역이여서 읽었던 #포트 패킷은 다음에 다시 읽지 않음
     std::string rt = "";
     std::string i_s;
-
+    i_f.clear();
     while (i_f >> i_s) {
         if (i_s == "#") {
             for (int i = 0; i < 171; i++) { //블록헤더는 포트제외 171개 어절
                 i_f >> i_s;
                 rt += i_s + " ";
             }
-
             return rt;
         }
     }
-
     return "";
 }
 
@@ -141,8 +139,9 @@ void Get_fst_lst(std::string bd, int * fst, int * lst) {
     while (fl >> t)
         txnum++;
 
+    
     fl.clear();
-
+    fl.seekg(0);
     for (int i = 0; i < 267; i++)
         fl >> t;
 
@@ -170,13 +169,9 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     ck.hash = ck_s.retriv_s("hash");
 
     std::string backup_hash = ck.hash;
-    unsigned char backup_nonce[4];
-    ck_s.retriv_b("nonce", backup_nonce);
+    ck.init();
     if (backup_hash != botan::HDproof(ck))
         return 0;
-    if (0 != std::memcmp(backup_nonce, ck.nonce, 4))
-        return 0;
-
     if (std::memcmp(crt.prev_hash, ck.prev_hash, 32) != 0) //이전해시
         return 0;
 
@@ -203,6 +198,7 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     while(bd>>t)
         txnum++;
     bd.clear();
+    bd.seekg(0);
     while (bd >> t) {
         if (t == "0WalletAddress")
             i++;
@@ -240,6 +236,7 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         return 0;
 
     bd.clear();
+    bd.seekg(0);
 
     int fst, lst;
     Get_fst_lst(bd_p, &fst, &lst);
@@ -337,7 +334,6 @@ int main() {
 
     int first = 1;
     int not_recv = 1;
-
     while (1) {
         int tr = 0;
         std::string hd = "";
@@ -365,6 +361,7 @@ int main() {
             mac >> addr.node2_addr;
             mac >> addr.node3_addr;
             mac >> addr.node4_addr;
+            continue;
         }
         else if (port == '@') {
             std::string tmp = "";
@@ -393,16 +390,17 @@ int main() {
             std::cout << std::dec << "\ni: " << i << "\n";
 
             if (not_recv) {
-                std::string hd = has_recv();
+                hd = has_recv();
 
                 if (hd != "") {
                     not_recv = 0;
-                    std::string bd = get_block_body(hd.substr(0, 8));
+                    bd = get_block_body(hd.substr(0, 8));
                     tr = proof(hd, bd, header);
 
                     if (tr == 0)
                         not_recv = 1;
                     else {
+                        not_recv=1;
                         goto External_Block_proof;
                     }
                 }
@@ -418,11 +416,11 @@ int main() {
             header.init();
 
             if (not_recv) {
-                std::string hd = has_recv();
+                hd = has_recv();
 
                 if (hd != "") {
                     not_recv = 0;
-                    std::string bd = get_block_body(hd.substr(0, 8));
+                    bd = get_block_body(hd.substr(5, 8));
                     tr = proof(hd, bd, header);
 
                     if (tr == 0)
@@ -437,11 +435,11 @@ int main() {
             header.init();
 
             if (not_recv) {
-                std::string hd = has_recv();
+                hd = has_recv();
 
                 if (hd != "") {
                     not_recv = 0;
-                    std::string bd = get_block_body(hd.substr(0, 8));
+                    bd = get_block_body(hd.substr(5, 8));
                     tr = proof(hd, bd, header);
 
                     if (tr == 0)
@@ -476,10 +474,10 @@ int main() {
             std::vector<std::string> TX_ls;
             int q = -1;
             size_t pos = 0;
-
+            int is_walletaddr=0;
             while (str >> sstr) {
-                std::stoi(sstr, &pos);
-
+                if(is_walletaddr%267==0)
+                    std::stoi(sstr, &pos);
                 if (sstr.substr(pos, 13) == "WalletAddress") {
                     q++;
                     TX_ls.push_back("");
@@ -488,6 +486,7 @@ int main() {
                 else {
                     TX_ls[q] += sstr + " ";
                 }
+                is_walletaddr++;
             }
 
             payload = header.hash.substr(0, 8) + " ";
@@ -546,24 +545,54 @@ int main() {
                     utxo_ls.push_back(new UTXO(addr.node1_addr, total_cms + 10,"coinbase", pb_, i)); //채굴자가 노드 본인이여서 본인 공개키 넣음
                 }
             }
+            bcast.dt = "";
+            st.dt = "";
+            first = 1;
+            continue;
         }
+        else {
+            if (port == '#'){
+                hd = has_recv();
+                if (hd != "") {
+                    not_recv = 0;
+                    bd = get_block_body(hd.substr(5, 8));
+                    tr = proof(hd, bd, header);
 
-        External_BLock_proof:
+                    if (tr == 0)
+                        not_recv = 1;
+                    else {
+                        goto External_Block_proof;
+                    }
+                }
+                continue;
+            }
+            std::cout << "port error: "<<port<<"\n";
+            exit(0);
+        }
+        External_Block_proof:
         strt h;
         h.dt = hd;
-
         strt b;
         b.dt = bd;
-
-        bcast.add_str("hash", h.hash);
-        bcast.add_bin("version", h.version, 4);
-        bcast.add_bin("prev_hash", h.prev_hash, 32);
-        bcast.add_bin("merkle_root", h.merkle_root, 32);
-        bcast.add_bin("timestamp", h.timestamp, 4);
-        bcast.add_bin("target", h.target, 4);
-        bcast.add_int("target_i", h.target_i);
-        bcast.add_bin("nonce", h.nonce, 4);
-        bcast.add_bin("header_b", h.header_b, 80);
+        unsigned char a[4];
+        unsigned char b_[32];
+        h.retriv_b("version",a);
+        bcast.add_str("hash", h.retriv_s("hash"));
+        bcast.add_bin("version", a, 4);
+        h.retriv_b("prev_hash",b_);
+        bcast.add_bin("prev_hash", b_, 32);
+        h.retriv_b("merkle_root",b_);
+        bcast.add_bin("merkle_root", b_, 32);
+        h.retriv_b("timestamp",a);
+        bcast.add_bin("timestamp", a, 4);
+        h.retriv_b("target",a);
+        bcast.add_bin("target", a, 4);
+        bcast.add_int("target_i", h.retriv_i("target_i"));
+        h.retriv_b("nonce",a);
+        bcast.add_bin("nonce",a, 4);
+        unsigned char c[80];
+        h.retriv_b("header_b",c);
+        bcast.add_bin("header_b", c, 80);
 
         std::string payload = "# " + bcast.dt;
 
@@ -665,12 +694,4 @@ int main() {
         st.dt = "";
         first = 1;
     }
-    else {
-        if (port == '#')
-            continue;
-
-        std::cout << "port error";
-        exit(0);
-    }
-}
 }
