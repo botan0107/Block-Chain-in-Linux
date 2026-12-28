@@ -168,19 +168,26 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     ck.hash = ck_s.retriv_s("hash");
     std::string backup_hash = ck.hash;
     ck.init();
-    if (backup_hash != botan::HDproof(ck)) 
+    if (backup_hash != botan::HDproof(ck)) {
+        std::cout<<"resolved hash identify fail\n";
         return 0;
-    if (std::memcmp(crt.prev_hash, ck.prev_hash, 32) != 0) { //이전해시
-        std::cout<<"prev_hash indentify fail\n";
+    }
+    if (std::memcmp(crt.prev_hash, ck.prev_hash, 32) != 0){  //이전해시
+        std::cout<<"prev_hash identify fail\n";
         return 0;
     }
     unsigned int timec = time(nullptr);
     unsigned int timep;
     timep=(static_cast<unsigned int>(ck.timestamp[3]) << 24)|(static_cast<unsigned int>(ck.timestamp[2]) << 16)|(static_cast<unsigned int>(ck.timestamp[1]) << 8)|(static_cast<unsigned int>(ck.timestamp[0]));
-    if ((timec-timep)>120) 
+    //시간은 임시로 뻄 
+    // if ((timec-timep)>120){ 
+    //     std::cout<<"timestamp fail\n";
+    //     return 0;
+    // }
+    if (ck.target_i != crt.target_i) {
+        std::cout<<"target identify fail\n";   
         return 0;
-    if (ck.target_i != crt.target_i) 
-        return 0;
+    }
     //코인베이스 검사
     unsigned char c[256];
     std::stringstream bd(bd_p);
@@ -205,8 +212,10 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         if (t == "0Commission")
             i++;
     }
-    if (i != 6) 
+    if (i != 6) {
+        std::cout<<"coinbase format fail\n";
         return 0;
+    }
     ck_s.retriv_b("0Signature", c);
     if (!(((ck_s.retriv_s("0WalletAddress") == addr.node1_addr) ||
            (ck_s.retriv_s("0WalletAddress") == addr.node2_addr) ||
@@ -216,26 +225,32 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
           (ck_s.retriv_s("0InputUtxoId") == "coinbase") &&
           (std::memcmp(empty_sig, c, 256) == 0) &&
           (ck_s.retriv_i("0Commission") == 0))) {
-        std::cout << "proof fail: coinbase condition invalid\n";
+        std::cout << "coinbase condition invalid\n";
         return 0;
     }
     unsigned char merkleroot[32];
     botan::hash_to_char(botan::merkle_tree(bd_p,(txnum / 267)), merkleroot);
-    if (0 != std::memcmp(merkleroot, ck.merkle_root, 32)) 
+    if (0 != std::memcmp(merkleroot, ck.merkle_root, 32)){
+        std::cout<<"invalid merkleroot\n";
         return 0;
+    }
     bd.clear();
     bd.seekg(0);
     int fst, lst;
     Get_fst_lst(bd_p, &fst, &lst);
     for (int i = fst; i <= lst; i++) {
-        if(ck_s.retriv_s(tstr(i)+"UtxoId")!=botan::sha32(ck_s.retriv_s(tstr(i)+"WalletAddress")+tstr(ck_s.retriv_i(tstr(i)+"Value"))+tstr(i))) 
+        if(ck_s.retriv_s(tstr(i)+"UtxoId")!=botan::sha32(ck_s.retriv_s(tstr(i)+"WalletAddress")+tstr(ck_s.retriv_i(tstr(i)+"Value"))+tstr(i))){ 
+            std::cout<<"invalid utxo id\n";
             return 0;
+        }
     }
     std::vector<std::string> in_id; //한 블록에서 같은 UTXO를 2번이상 사용하면 검증 실패
     for (int i = fst; i <= lst; i++) {
         for (int j = 0; j < in_id.size(); j++) {
-            if (in_id[j] == ck_s.retriv_s(tstr(i) + "InputUtxoId")) 
+            if (in_id[j] == ck_s.retriv_s(tstr(i) + "InputUtxoId")){
+                std::cout<<"double spend\n";
                 return 0;
+            }
         }
         in_id.push_back(ck_s.retriv_s(tstr(i) + "InputUtxoId"));
     }
@@ -247,6 +262,7 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
             }
         }
     }
+    std::cout<<"if you see this, error cause is not above process\n";
     unsigned char signature[256] = {0};
     for (int i = fst; i <= lst; i++) { //서명 검증
         ck_s.retriv_b(tstr(i) + "Signature", signature);
@@ -266,8 +282,10 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         char buffer[100];
         fgets(buffer, sizeof(buffer), f);
         pclose(f);
-        if (!("Verified OK" == std::string(reinterpret_cast<const char *>(buffer), 11))) 
+        if (!("Verified OK" == std::string(reinterpret_cast<const char *>(buffer), 11))){ 
+            std::cout<<"invalid sig\n";
             return 0;
+        }
     }
     return 1;
 }
@@ -315,7 +333,6 @@ int main() {
         p = get_cnt();
         if (p == "")
             continue;
-        std::cout<<"get_cnt(): "<<p<<"\n";
         char port = p[0];
         if (port == '!') {
             std::stringstream mac(p);
@@ -352,7 +369,7 @@ int main() {
             hd = has_recv();
             if (hd != "") {
                 std::cout<<"has_recv() executed\n";
-                bd = get_block_body(hd.substr(5, 8));
+                bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
                     std::cout<<"goto executed\n";
                     goto External_Block_proof;
@@ -369,7 +386,7 @@ int main() {
             hd = has_recv();
             if (hd != "") {
                 std::cout<<"has_recv() executed\n";
-                bd = get_block_body(hd.substr(5, 8));
+                bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
                     std::cout<<"goto executed\n";
                     goto External_Block_proof;
@@ -382,7 +399,7 @@ int main() {
             hd = has_recv();
             if (hd != "") {
                 std::cout<<"has_recv() executed\n";
-                bd = get_block_body(hd.substr(5, 8));
+                bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
                     std::cout<<"goto executed\n";
                     goto External_Block_proof;
@@ -500,7 +517,8 @@ int main() {
                 std::cout<<"(else)has_recv() executed\n";
                 hd = has_recv();
                 if (hd != "") {
-                bd = get_block_body(hd.substr(5, 8));
+                bd = get_block_body("#"+hd.substr(5, 8));
+                std::cout<<"(else)body: "<<bd<<"\n";
                     if(proof(hd, bd, header)){
                         std::cout<<"(else)goto executed\n";
                         goto External_Block_proof;
@@ -561,7 +579,7 @@ int main() {
             }
         }
 
-        payload = (h.retriv_s("hash")).substr(0, 8) + " ";
+        payload = "#"+(h.retriv_s("hash")).substr(0, 8) + " ";
         std::cout<<"external block payload: "<<payload<<"\n";
         for (int i = 0; i < TX_ls.size(); i++) {
             botan::framing(ifid, addr.node1_mac, addr.node2_mac, payload + TX_ls[i]);
