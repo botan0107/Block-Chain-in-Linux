@@ -370,6 +370,7 @@ int main() {
                 bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
                     std::cout<<"goto executed\n";
+                    sleep(2);
                     goto External_Block_proof;
                 }
                 std::cout<<"proof fail\n";
@@ -386,6 +387,7 @@ int main() {
                 bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
                     std::cout<<"goto executed\n";
+                    sleep(2);
                     goto External_Block_proof;
                 }
                 std::cout<<"proof fail\n";
@@ -399,6 +401,7 @@ int main() {
                 bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
                     std::cout<<"goto executed\n";
+                    sleep(2);
                     goto External_Block_proof;
                 }
                 std::cout<<"proof fail\n";
@@ -510,6 +513,7 @@ int main() {
                 std::cout<<"(else)body: "<<bd<<"\n";
                     if(proof(hd, bd, header)){
                         std::cout<<"(else)goto executed\n";
+                        sleep(2);
                         goto External_Block_proof;
                     }
                 }
@@ -575,7 +579,6 @@ int main() {
             botan::framing(ifid, addr.node3_mac, addr.node1_mac, payload + TX_ls[i]);
             botan::framing(ifid, addr.node4_mac, addr.node1_mac, payload + TX_ls[i]);
         }
-
         unsigned char bhash[32];
         std::string ohash;
 
@@ -635,6 +638,7 @@ int main() {
             std::cout<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
             std::cout<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
         }
+        sleep(5);
         bcast.dt = "";
         st.dt = "";
         first = 1;
