@@ -69,13 +69,13 @@ public:
 address addr;
 
 int Get_node(std::string addr1) {
-    if (addr == addr.node1_addr)
+    if (addr1 == addr.node1_addr)
         return 1;
-    if (addr == addr.node2_addr)
+    if (addr1 == addr.node2_addr)
         return 2;
-    if (addr == addr.node3_addr)
+    if (addr1 == addr.node3_addr)
         return 3;
-    if (addr == addr.node4_addr)
+    if (addr1 == addr.node4_addr)
         return 4;
     return 0;
 }
@@ -151,7 +151,7 @@ void Get_fst_lst(std::string bd, int * fst, int * lst) {
     size_t ps;
     std::stoi(t, &ps);
     * fst = std::stoi(t.substr(0, static_cast<int>(ps)));
-    * lst *= fst + ((txnum / 267) - 2);
+    * lst = *fst + ((txnum / 267) - 2);
 }
 
 strt ck_s;
@@ -200,7 +200,9 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     std::string t;
     int i = 0;
     int txnum = 0;
-
+    while(bd>>t)
+        txnum++;
+    bd.clear();
     while (bd >> t) {
         if (t == "0WalletAddress")
             i++;
@@ -242,7 +244,7 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     int fst, lst;
     Get_fst_lst(bd_p, &fst, &lst);
     for (int i = fst; i <= lst; i++) {
-        if(ck_s.retriv_s(tstr(i)+"UtxoId")!=sha32(ck_s.retriv_s(tstr(i)+"WalletAddress")+tstr(ck_s.retriv_i(tstr(i)+"Value"))+tstr(i)))
+        if(ck_s.retriv_s(tstr(i)+"UtxoId")!=botan::sha32(ck_s.retriv_s(tstr(i)+"WalletAddress")+tstr(ck_s.retriv_i(tstr(i)+"Value"))+tstr(i)))
             return 0;
     }
     std::vector<std::string> in_id; //한 블록에서 같은 UTXO를 2번이상 사용하면 검증 실패
