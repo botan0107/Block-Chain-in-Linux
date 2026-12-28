@@ -261,7 +261,6 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
             }
         }
     }
-    std::cout<<"if you see this, error cause is not above process\n";
     unsigned char signature[256] = {0};
     for (int i = fst; i <= lst; i++) { //서명 검증
         ck_s.retriv_b(tstr(i) + "Signature", signature);
@@ -377,7 +376,6 @@ int main() {
             }
             if (tx_num < 2+plus)
                 continue;
-            std::cout<<"tx num needed: "<<plus+2<<"\n";
             header.init_timestamp(std::time(nullptr));
             tmp = botan::merkle_tree(st.dt, tx_num);
             botan::hash_to_char(tmp, header.merkle_root);
@@ -430,7 +428,6 @@ int main() {
             int num=0;
             while(str>>sstr)
                 num++;
-            std::cout<<"local num: "<<num<<"\n";
             str.clear();
             str.seekg(0);
             for(int j=0;j<num/267;j++){
@@ -440,12 +437,7 @@ int main() {
                     TX_ls[j]+=sstr+" ";        
                 }
             }
-            std::cout<<"\nTX_ls: \n";
-            for(int i=0;i<TX_ls.size();i++){
-                std::cout<<TX_ls[i]<<"\n";
-            }
             payload = "#"+header.hash.substr(0, 8) + " ";
-            std::cout<<"locat payload: "<<payload<<"\n";
             for (int i = 0; i < TX_ls.size(); i++) {
                 botan::framing(ifid, addr.node2_mac, addr.node1_mac, payload + TX_ls[i]);
                 botan::framing(ifid, addr.node3_mac, addr.node1_mac, payload + TX_ls[i]);
@@ -475,7 +467,6 @@ int main() {
                         break;
                     }
                 }
-                std::cout<<"utxo_ls["<<j1<<"] balance: "<<balance<<"\n";
                 utxo_ls.push_back(new UTXO(st.retriv_s(tstr(i) + "WalletAddress"),st.retriv_i(tstr(i) + "Value"),st.retriv_s(tstr(i) + "InputUtxoId"), pb_, i));
                 if (balance < 0) {
                     std::cout << "balance negative num\n";
@@ -497,7 +488,6 @@ int main() {
                     utxo_ls.push_back(new UTXO(addr.node1_addr, total_cms + 10,"coinbase", pb_, i)); //채굴자가 노드 본인이여서 본인 공개키 넣음
                 }
             }
-            std::cout<<"local block final utxoset: \n";
             for(int i=0;i<utxo_ls.size();i++){
                 std::cout<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
                 std::cout<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
