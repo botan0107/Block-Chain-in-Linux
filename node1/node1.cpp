@@ -58,6 +58,17 @@ public:
     std::string node4_addr;
 };
 address addr;
+int Get_node(std::string addr){
+	if(addr==addr.node1_addr)
+		return 1;
+	if(addr==addr.node2_addr)
+		return 2;
+	if(addr==addr.node3_addr)
+		return 3;
+	if(addr==addr.node4_addr)
+		return 4;
+	return 0;
+}
 std::string has_recv(){  //파일 객체 전역이여서 읽었던 #포트 패킷은 다음에 다시 읽지 않음    
 	std::string rt="";
 	std::string i_s;
@@ -100,7 +111,21 @@ std::string Get_addr(int i){
 		pclose(f);
 		return std::string(buffer,8);
 }
-
+void Get_fst_lst(std::string bd,int fst *,int lst *){
+	std::stringstream fl(bd);
+	std::string t;
+	int txnum=0;
+	while(fl>>t)
+		txnum++;
+	fl.clear();
+	for(int i=0;i<267;i++)
+		fl>>t;
+	fl>>t;
+	size_t ps;
+	std::stoi(t,&ps);
+	fst*=std::stoi(t.substr(0,static_cast<int>(ps)));
+	lst*=fst+((txnum/267)-2);
+}
 strt ck_s;
 botan::Header ck;
 int proof(std::string hd_p,std::string bd_p,botan::Header crt){
@@ -141,7 +166,6 @@ int proof(std::string hd_p,std::string bd_p,botan::Header crt){
 	int i=0;
 	int txnum=0;
 	while(bd>>t){
-		txnum++;
 		if(t=="0WalletAddress")
 			i++;
 		if(t=="0Value")
@@ -165,13 +189,8 @@ int proof(std::string hd_p,std::string bd_p,botan::Header crt){
 	if(0!=std::memcmp(merkleroot,ck.merkle_root,32))  
 		return 0;
 	bd.clear();
-	for(int i=0;i<267;i++)
-		bd>>t;
-	bd>>t;
-	size_t ps;
-	std::stoi(t,&ps);
-	int fst=std::stoi(t.substr(0,static_cast<int>(ps)));
-	int lst=fst+((txnum/267)-2);
+	int fst,lst;
+	Get_fst_lst(bd_p,&fst,&lst);
 	std::vector <std::string> in_id;  //한 블록에서 같은 UTXO를 2번이상 사용하면 검증 실패
 	for(int i=fst;i<=lst;i++){
 		for(int j=0;j<in_id.size();j++){
@@ -236,11 +255,6 @@ int main(){
 	pb.read(reinterpret_cast<char*>(pb_), 451);
  	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase",pb_,0));
 	pb.close();
-	std::ofstream utxo_his_out("utxo_history");
-	utxo_his_out>>"621cebc5\n./node1/\n";
-	utxo_his_out.flush();
-	std::ifstream utxo_his_in("utxo_history");
-	std::string his;
 	int first=1;
 	int not_recv=1;
 	while(1){
@@ -359,35 +373,15 @@ int main(){
 					botan::framing(ifid,addr.node3_mac,addr.node1_mac,payload+TX_ls[i]);
 					botan::framing(ifid,addr.node4_mac,addr.node1_mac,payload+TX_ls[i]);
 				}
-				std::stringstream lc(st.dt);
-				for(int i=0;i<267;i++)
-					lc>>sstr;
-				lc>>sstr;
-				size_t ps;
-				std::stoi(sstr,&ps);
-				int fst=std::stoi(sstr.substr(0,static_cast<int>(ps)));
-				lc.clear();
-				int txnum=0;
-				while(lc>>sstr)
-					txnum++;
-				int lst=fst+((txnum/267)-2);
+				int fst,lst;
+				Get_fst_lst(st.dt,fst,lst);
 				int total_cms=0;
 				for(int i=fst;i<=lst;i++){
 					total_cms+=st.retriv_i(tstr(i)+"Commission");
 				}
-				int txnum=0;
-				while(lc>>sstr)
-					txnum++;
-				lc.clear();
 				for(int i=fst;i<=lst;i++){ //UTXO(std::string addr,int v,std::string In_ID,unsigned char p[451],int idx)
-					int nd=1;
-					while(nd<5){
-						if(st.retriv_s(tstr(i)+"WalletAddress")==Get_addr(nd)){
-							break;
-						}
-						else
-							nd++;
-					}
+					int nd=0;
+					nd=Get_node(st.retriv_s(tstr(i)+"WalletAddress");
 					int balance=0;
 					unsigned char pb_[451]={0};
 					std::ifstream pb("../node"+tstr(nd)+"/pub",std::ios::binary);
@@ -410,19 +404,10 @@ int main(){
 						delete utxo_ls[j1];
 						utxo_ls.erase(utxo_ls.begin() + j1);
 					}
-					nd=1;
-					while(nd<5){
-						if(st.retriv_s("0WalletAddress")==Get_addr(nd)){
-							break;
-						}
-						else
-							nd++;
-					}
 					if(i==fst){
-						utxo_his_in.seekg(0,std::ios::beg);
 						std::ifstream pb2("./pub",std::ios::binary);
 						pb2.read(reinterpret_cast<char*>(pb_), 451);
-						utxo_ls.push_back(new UTXO(st.retriv_s("0WalletAddress"),total_cms+10,"coinbase",pb_,i));  //채굴자가 노드 본인이여서 본인 공개키 넣음
+						utxo_ls.push_back(new UTXO(addr.node1_addr,total_cms+10,"coinbase",pb_,i));  //채굴자가 노드 본인이여서 본인 공개키 넣음
 					}
 				}
 			}
@@ -434,28 +419,14 @@ int main(){
 				std::memcpy(header.prev_hash,phash,32);
 				strt b;
 				b.dt=bd;
-				int txnum=0;
-				std::string sstr;
-				std::stringstream lc(b.dt);
-				while(lc>>sstr)
-					txnum++;
-				size_t ps;
-				std::stoi(sstr,&ps);
-				int fst=std::stoi(sstr.substr(0,static_cast<int>(ps)));
-				int lst=fst+((txnum/267)-2);
+				int fst,lst;
+				Get_fst_lst(bd,&fst,&lst);
 				int total_cms=0;
 				for(int i=fst;i<=lst;i++){
 					total_cms+=b.retriv_i(tstr(i)+"Commission");
 				}		
 				for(int i=fst;i<=lst;i++){ //UTXO(std::string addr,int v,std::string In_ID,unsigned char p[451],int idx)
-					int nd=1;
-					while(nd<5){
-						if(b.retriv_s(tstr(i)+"WalletAddress")==Get_addr(nd)){
-							break;
-						}
-						else
-							nd++;
-					}
+					int nd=Get_node(b.retriv_s(tstr(i)+"WalletAddress");
 					int balance=0;
 					unsigned char pb_[451]={0};
 					std::ifstream pb("../node"+tstr(nd)+"/pub",std::ios::binary);
@@ -478,14 +449,7 @@ int main(){
 						utxo_ls.erase(utxo_ls.begin() + j1);
 						delete utxo_ls[j1];
 					}
-						nd=1;
-					while(nd<5){
-						if(b.retriv_s("0WalletAddress")==Get_addr(nd)){
-							break;
-						}
-						else
-							nd++;
-					}
+					nd=Get_node(b.retriv_s("0WalletAddress"));
 					if(i==fst){
 						std::ifstream pb2("../node"+tstr(nd)+"/pub",std::ios::binary);
 						pb2.read(reinterpret_cast<char*>(pb_), 451);
