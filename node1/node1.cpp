@@ -176,7 +176,7 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         return 0;
 
     unsigned int timen = time(nullptr);
-    unsigned int timem[4] = {0};
+    unsigned char timem[4] = {0};
 
     for (int i = 0; i < 4; i++) {
         unsigned int temp = timen << 8 * (3 - i);
