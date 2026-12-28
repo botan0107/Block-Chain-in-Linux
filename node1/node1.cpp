@@ -363,14 +363,11 @@ int main() {
             while (ss >> tmp)
                 i++;
             int tx_num = i / 267;
-            std::cout << std::dec << "\ni: " << i << "\n";
             hd = has_recv();
             if (hd != "") {
-                std::cout<<"has_recv() executed\n";
                 bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
                     std::cout<<"goto executed\n";
-                    sleep(2);
                     goto External_Block_proof;
                 }
                 std::cout<<"proof fail\n";
@@ -383,7 +380,6 @@ int main() {
             header.init();
             hd = has_recv();
             if (hd != "") {
-                std::cout<<"has_recv() executed\n";
                 bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
                     std::cout<<"goto executed\n";
@@ -397,11 +393,9 @@ int main() {
             header.init();
             hd = has_recv();
             if (hd != "") {
-                std::cout<<"has_recv() executed\n";
                 bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
                     std::cout<<"goto executed\n";
-                    sleep(2);
                     goto External_Block_proof;
                 }
                 std::cout<<"proof fail\n";
@@ -426,7 +420,6 @@ int main() {
             std::stringstream str(st.dt);
             std::string sstr;
             std::vector<std::string> TX_ls;
-            std::cout<<"local body: "<<std::dec<<st.dt<<"\n";
             int q = 0;
             int num=0;
             while(str>>sstr)
@@ -448,12 +441,10 @@ int main() {
             }
             int fst, lst;
             Get_fst_lst(st.dt, &fst, &lst); 
-            std::cout<<"local fst lst: "<<fst<<" "<<lst<<"\n";
             int total_cms = 0;
             for (int i = fst; i <= lst; i++) {
                 total_cms += st.retriv_i(tstr(i) + "Commission");
             }
-            std::cout<<"local_total_cms: "<<total_cms<<"\n";
             for (int i = fst; i <= lst; i++) { //UTXO(std::string addr,int v,std::string In_ID,unsigned char p[451],int idx)
                 int nd = 0;
                 nd = Get_node(st.retriv_s(tstr(i) + "WalletAddress"));
@@ -464,7 +455,6 @@ int main() {
                 int j1 = 0;
                 for (int j = 0; j < utxo_ls.size(); j++) {
                     if (utxo_ls[j]->UTXO_ID == st.retriv_s(tstr(i) + "InputUtxoId")) {
-                        std::cout<<"local balance calculation, TX value: "<<st.retriv_i(tstr(i) + "Value")<<" TX Commission: "<<st.retriv_i(tstr(i) + "Commission")<<"\n";
                         balance = utxo_ls[j]->value -(st.retriv_i(tstr(i) + "Value") + st.retriv_i(tstr(i) + "Commission")); //utxo값 - 출력값+수수료 = 잔금
                         j1 = j;
                         break;
@@ -492,12 +482,11 @@ int main() {
                 }
             }
             for(int i=0;i<utxo_ls.size();i++){
-                utxo_his<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
-                utxo_his<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
-                utxo_his<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
-                utxo_his<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
+                std::cout<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
+                std::cout<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
+                std::cout<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
+                std::cout<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
             }
-            utxo_his.flush();
             bcast.dt = "";
             st.dt = "";
             first = 1;
@@ -507,14 +496,12 @@ int main() {
         }
         else {
             if (port == '#'){
-                std::cout<<"(else)has_recv() executed\n";
                 hd = has_recv();
                 if (hd != "") {
                 bd = get_block_body("#"+hd.substr(5, 8));
                 std::cout<<"(else)body: "<<bd<<"\n";
                     if(proof(hd, bd, header)){
                         std::cout<<"(else)goto executed\n";
-                        sleep(2);
                         goto External_Block_proof;
                     }
                 }
@@ -529,7 +516,6 @@ int main() {
         h.dt = hd;
         strt b;
         b.dt = bd;
-        std::cout<<"external block body: "<<bd<<"\n";
         unsigned char a[4];
         unsigned char b_[32];
         h.retriv_b("version",a);
@@ -564,7 +550,6 @@ int main() {
             num++;
         str.clear();
         str.seekg(0);
-        std::cout<<"external block num: "<<num<<"\n";
         for(int j=0;j<num/267;j++){
             TX_ls.push_back("");
             for(int i=0;i<267;i++){
@@ -574,7 +559,6 @@ int main() {
         }
 
         payload = "#"+(h.retriv_s("hash")).substr(0, 8) + " ";
-        std::cout<<"external block payload: "<<payload<<"\n";
         for (int i = 0; i < TX_ls.size(); i++) {
             botan::framing(ifid, addr.node2_mac, addr.node1_mac, payload + TX_ls[i]);
             botan::framing(ifid, addr.node3_mac, addr.node1_mac, payload + TX_ls[i]);
@@ -589,12 +573,10 @@ int main() {
 
         int fst, lst;
         Get_fst_lst(bd, &fst, &lst);
-        std::cout<<"external block fst, lst: "<<fst<<" "<<lst<<"\n";
         int total_cms = 0;
         for (int i = fst; i <= lst; i++) {
             total_cms += b.retriv_i(tstr(i) + "Commission");
         }
-        std::cout<<"external block total_cms: "<<total_cms<<"\n";
         for (int i = fst; i <= lst; i++) { //UTXO(std::string addr,int v,std::string In_ID,unsigned char p[451],int idx)
             int nd = Get_node(b.retriv_s(tstr(i) + "WalletAddress"));
             int balance = 0;
@@ -609,7 +591,6 @@ int main() {
                     break;
                 }
             }
-            std::cout<<"external utxo_ls["<<i<<"] balance: "<<balance<<"\n";
             utxo_ls.push_back(new UTXO(b.retriv_s(tstr(i) + "WalletAddress"),b.retriv_i(tstr(i) + "Value"),b.retriv_s(tstr(i) + "InputUtxoId"), pb_, i));
             if (balance < 0) {
                 std::cout << "balance negative num\n";
@@ -632,15 +613,12 @@ int main() {
                 utxo_ls.push_back(new UTXO(b.retriv_s("0WalletAddress"),total_cms + 10, "coinbase", pb_, i));
             }
         }
-        std::cout<<"external block final utxoset: \n";
         for(int i=0;i<utxo_ls.size();i++){
-            utxo_his<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
-            utxo_his<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
-            utxo_his<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
-            utxo_his<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
+            std::cout<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
+            std::cout<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
+            std::cout<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
+            std::cout<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
         }
-        utxo_his.flush();
-        sleep(5);
         bcast.dt = "";
         st.dt = "";
         first = 1;
