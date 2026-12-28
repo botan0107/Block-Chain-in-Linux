@@ -7,7 +7,6 @@
 #include "strt.hpp"
 #include <cstdio>
 #include <cstdlib>
-#include <sstream>
 
 std::string Get_addr(int i){
 	std::string cmd="cat node"+std::to_string(i)+"/addr";
