@@ -37,6 +37,18 @@ public:
     std::string node3_addr;
     std::string node4_addr;
 };
+address addr;
+int Get_node(std::string addr){
+	if(addr==addr.node1_addr)
+		return 1;
+	if(addr==addr.node2_addr)
+		return 2;
+	if(addr==addr.node3_addr)
+		return 3;
+	if(addr==addr.node4_addr)
+		return 4;
+	return 0;
+}
 class UTXO{
 public:
     std::string address="";
@@ -56,7 +68,6 @@ public:
 int main(){
 	std::ifstream file("./DNSnode/DNS_setting.txt");
     int ifid=14;
-    address addr;
 	file>>addr.node1_mac;
 	file>>addr.node2_mac;
 	file>>addr.node3_mac;
@@ -91,19 +102,13 @@ int main(){
 				break;
 			}
 			case 2:{
-				int wn=1;
 				while(1){
 					std::cout<<"wallet adress: ";
 					std::cin>> tmp;
-					while(wn<5){
-						if(Get_addr(wn)==tmp)
-							break;
-						wn++;
+					if(Get_node(tmp)==0){
+						std::cout<<"no such address, enter again";
+						continue;
 					}
-					if(wn==5)
-						std::cout<<"no such address, enter again\n";
-					else
-						break;
 				}
 				st.add_str(std::to_string(idx)+"WalletAddress",tmp);
 				std::cout<<"value: ";
@@ -126,15 +131,15 @@ int main(){
 						break;
 				}
 				st.add_str(std::to_string(idx)+"InputUtxoId",tmp);
-				int wh;
+				int ind;
 				for(int j=0;j<utxo_ls.size();j++){
 					if(utxo_ls[j]->UTXO_ID==st.retriv_s(std::to_string(idx)+"InputUtxoId")){
-						wh=j;
+						ind=j;
 					}
-				} //////////////////////////////여기부터
-				std::string cmd="printf "+ st.retriv_s(std::to_string(idx)+"UtxoId") +" | openssl dgst -sign "+his+"prv > "+his+"sig"; 
+				}
+				std::string cmd="printf "+ st.retriv_s(std::to_string(idx)+"UtxoId") +" | openssl dgst -sign ./node"+Get_node(utxo_ls[ind]->address)+"/prv > ./node"+Get_node(utxo_ls[ind]->address)+"/sig"; 
 				system(cmd.c_str());
-				std::ifstream in2(his+"sig", std::ios::binary);
+				std::ifstream in2("./node"+Get_node(utxo_ls[ind]->address)+"/sig", std::ios::binary);
 				unsigned char array[256];
 				in2.read(reinterpret_cast<char*>(array),256);
 				st.add_bin(std::to_string(idx)+"Signature",array,256);
