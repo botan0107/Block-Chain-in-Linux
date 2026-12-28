@@ -118,6 +118,7 @@ int get_value(std::string input_id) {
         if (input_id == utxo_ls[i]->UTXO_ID)
             return utxo_ls[i]->value;
     }
+    return 0;
 }
 
 std::string Get_addr(int i) {
