@@ -38,14 +38,14 @@ public:
     std::string node4_addr;
 };
 address addr;
-int Get_node(std::string addr){
-	if(addr==addr.node1_addr)
+int Get_node(std::string addr1){
+	if(addr1==addr.node1_addr)
 		return 1;
-	if(addr==addr.node2_addr)
+	if(addr1==addr.node2_addr)
 		return 2;
-	if(addr==addr.node3_addr)
+	if(addr1==addr.node3_addr)
 		return 3;
-	if(addr==addr.node4_addr)
+	if(addr1==addr.node4_addr)
 		return 4;
 	return 0;
 }
@@ -109,6 +109,8 @@ int main(){
 						std::cout<<"no such address, enter again";
 						continue;
 					}
+					else
+						break;
 				}
 				st.add_str(std::to_string(idx)+"WalletAddress",tmp);
 				std::cout<<"value: ";
