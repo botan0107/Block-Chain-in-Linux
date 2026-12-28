@@ -79,7 +79,7 @@ int main(){
 	pb.read(reinterpret_cast<char*>(pb_), 451);
  	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase",pb_,0)); //input utxo id가 coinbase면 서명검증X
 	std::ofstream utxo_his_out("utxo_history"); ///////////////////utxo를 쓸 때 소유주의 개인키로 서명해서 넣어야하는데 소유주 누구인지 알기위해서 만듦 첫 소유주는 node1
-	utxo_his_out>>"621cebc5\n./node1/prv\n";
+	utxo_his_out>>"621cebc5\n./node1/\n";
 	utxo_his_out.flush();
 	std::ifstream utxo_his_in("utxo_history");
 	while(1){
@@ -136,9 +136,9 @@ int main(){
 						break;
 				}
 				utxo_his_in>>his;
-				std::string cmd="printf "+ st.retriv_s(std::to_string(idx)+"UtxoId") +" | openssl dgst -sign ./node"+std::to_string(wn)+"/prv > ./node"+std::to_string(wn)+"/sig"; //여기부터 보면됨 거래역사만들고 하려하는데 생각해보니 같은거래에 한명이 여러번 쓰면 sig가 여러개여야 하는데 덮어쓰기만 하네 다른 오류드은 chatgpt에있음 
+				std::string cmd="printf "+ st.retriv_s(std::to_string(idx)+"UtxoId") +" | openssl dgst -sign "+his+"prv > "+his+"sig"; 
 				system(cmd.c_str());
-				std::ifstream in2("./node"+std::to_string(wn)+"/sig", std::ios::binary);
+				std::ifstream in2(his+"sig", std::ios::binary);
 				unsigned char array[256];
 				in2.read(reinterpret_cast<char*>(array),256);
 				st.add_bin(std::to_string(idx)+"Signature",array,256);
