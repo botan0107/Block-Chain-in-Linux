@@ -97,7 +97,7 @@ std::string has_recv() {  //파일 객체 전역이여서 읽었던 #포트 패�
 }
 
 std::string get_block_body(std::string b_port) {
-    usleep(100000);
+    sleep(2);
     std::string tmp;
     std::string body = "";
 
@@ -370,8 +370,7 @@ int main() {
             if (first) { //coinbase 거래
                 st.add_str("0WalletAddress", addr.node1_addr);
                 st.add_int("0Value", 10);
-                st.add_str("0UtxoId", botan::sha32(st.retriv_s("0WalletAddress") +
-                                                  tstr(st.retriv_i("0Value")) + "0"));
+                st.add_str("0UtxoId", botan::sha32(st.retriv_s("0WalletAddress") +tstr(st.retriv_i("0Value")) + "0"));
                 st.add_str("0InputUtxoId", "coinbase");
                 st.add_bin("0Signature", empty_sig, 256);
                 st.add_int("0Commission", 0);
@@ -388,22 +387,11 @@ int main() {
             int tx_num = i / 267;
 
             std::cout << std::dec << "\ni: " << i << "\n";
-
-            if (not_recv) {
-                hd = has_recv();
-
-                if (hd != "") {
-                    not_recv = 0;
-                    bd = get_block_body(hd.substr(0, 8));
-                    tr = proof(hd, bd, header);
-
-                    if (tr == 0)
-                        not_recv = 1;
-                    else {
-                        not_recv=1;
-                        goto External_Block_proof;
-                    }
-                }
+            hd = has_recv();
+            if (hd != "") {
+                bd = get_block_body(hd.substr(5, 8));
+                if(proof(hd, bd, header))
+                    goto External_Block_proof;
             }
 
             if (tx_num < 4)
@@ -415,39 +403,20 @@ int main() {
             botan::hash_to_char(tmp, header.merkle_root);
             header.init();
 
-            if (not_recv) {
-                hd = has_recv();
-
-                if (hd != "") {
-                    not_recv = 0;
-                    bd = get_block_body(hd.substr(5, 8));
-                    tr = proof(hd, bd, header);
-
-                    if (tr == 0)
-                        not_recv = 1;
-                    else {
-                        goto External_Block_proof;
-                    }
-                }
+            hd = has_recv();
+            if (hd != "") {
+                bd = get_block_body(hd.substr(5, 8));
+                if(proof(hd, bd, header))
+                    goto External_Block_proof;
             }
 
             botan::solve(header);
             header.init();
-
-            if (not_recv) {
-                hd = has_recv();
-
-                if (hd != "") {
-                    not_recv = 0;
-                    bd = get_block_body(hd.substr(5, 8));
-                    tr = proof(hd, bd, header);
-
-                    if (tr == 0)
-                        not_recv = 1;
-                    else {
-                        goto External_Block_proof;
-                    }
-                }
+            hd = has_recv();
+            if (hd != "") {
+                bd = get_block_body(hd.substr(5, 8));
+                if(proof(hd, bd, header))
+                    goto External_Block_proof;
             }
 
             std::cout << " solved\n";
@@ -470,21 +439,18 @@ int main() {
             std::stringstream str(st.dt);
             std::string sstr;
             std::vector<std::string> TX_ls;
-            int q = -1;
-            size_t pos = 0;
-            int is_walletaddr=0;
-            while (str >> sstr) {
-                if(is_walletaddr%267==0)
-                    std::stoi(sstr, &pos);
-                if (sstr.substr(pos, 13) == "WalletAddress") {
-                    q++;
-                    TX_ls.push_back("");
-                    TX_ls[q] += sstr + " ";
+            int q = 0;
+            int num=0;
+            while(str>>sstr)
+                num++;
+            str.clear();
+            str.seekg(0);
+            for(int j=0;j<num/267;j++){
+                TX_ls.push_back("");
+                for(int i=0;i<267;i++){
+                    str>>sstr;
+                    TX_ls[j]+=sstr+" ";        
                 }
-                else {
-                    TX_ls[q] += sstr + " ";
-                }
-                is_walletaddr++;
             }
 
             payload = header.hash.substr(0, 8) + " ";
@@ -555,15 +521,9 @@ int main() {
             if (port == '#'){
                 hd = has_recv();
                 if (hd != "") {
-                    not_recv = 0;
-                    bd = get_block_body(hd.substr(5, 8));
-                    tr = proof(hd, bd, header);
-
-                    if (tr == 0)
-                        not_recv = 1;
-                    else {
-                        goto External_Block_proof;
-                    }
+                bd = get_block_body(hd.substr(5, 8));
+                if(proof(hd, bd, header))
+                    goto External_Block_proof;
                 }
                 continue;
             }
@@ -604,19 +564,16 @@ int main() {
         std::stringstream str(b.dt);
         std::string sstr;
         std::vector<std::string> TX_ls;
-        int q = -1;
-        size_t pos = 0;
-
-        while (str >> sstr) {
-            std::stoi(sstr, &pos);
-
-            if (sstr.substr(pos, 13) == "WalletAddress") {
-                q++;
-                TX_ls.push_back("");
-                TX_ls[q] += sstr + " ";
-            }
-            else {
-                TX_ls[q] += sstr + " ";
+        int num=0;
+        while(str>>sstr)
+            num++;
+        str.clear();
+        str.seekg(0);
+        for(int j=0;j<num/267;j++){
+            TX_ls.push_back("");
+            for(int i=0;i<267;i++){
+                str>>sstr;
+                TX_ls[j]+=sstr+" ";        
             }
         }
 
