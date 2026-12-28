@@ -505,7 +505,7 @@ int main() {
                 }
             }
             std::cout<<"local block final utxoset: \n";
-            for(int i=0;utxo_ls.size();i++){
+            for(int i=0;i<utxo_ls.size();i++){
                 std::cout<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
                 std::cout<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
                 std::cout<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
@@ -643,7 +643,7 @@ int main() {
             }
         }
         std::cout<<"external block final utxoset: \n";
-        for(int i=0;utxo_ls.size();i++){
+        for(int i=0;i<utxo_ls.size();i++){
             std::cout<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
             std::cout<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
             std::cout<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
