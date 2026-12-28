@@ -391,7 +391,6 @@ int main() {
             tmp = botan::merkle_tree(st.dt, tx_num);
             botan::hash_to_char(tmp, header.merkle_root);
             header.init();
-
             hd = has_recv();
             if (hd != "") {
                 std::cout<<"has_recv() executed\n";
@@ -415,7 +414,6 @@ int main() {
                 }
                 std::cout<<"proof fail\n";
             }
-
             std::cout << "local solved\n";
             bcast.add_str("hash", header.hash);
             bcast.add_bin("version", header.version, 4);
@@ -450,6 +448,19 @@ int main() {
                     str>>sstr;
                     TX_ls[j]+=sstr+" ";        
                 }
+            }
+            std::cout<<"\nTX_ls: \n":
+            for(int i=0;i<TX_ls.size();i++){
+                std::cout<<TX_ls[i]<<"\n";
+            }
+            std::cout<<"\nhere proof test\n";
+            if(proof(bcast.dt,st.dt, header)){
+                std::cout<<"proof succeed\n";
+                exit(0);
+            }
+            else{
+                std::cout<<"proof fail\n";
+                exit(0);
             }
             payload = header.hash.substr(0, 8) + " ";
             std::cout<<"locat payload: "<<payload<<"\n";
