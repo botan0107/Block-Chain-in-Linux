@@ -168,8 +168,8 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     ck.hash = ck_s.retriv_s("hash");
     std::string backup_hash = ck.hash;
     ck.init();
+    std::cout<<"backup_hash: "<<backup_hash<<"\nHDproof return hash: "<<botan::HDproof(ck)<<"\n";
     if (backup_hash != botan::HDproof(ck)) {
-        std::cout<<"backup_hash: "<<backup_hash<<"\nHDproof return hash: "<<botan::HDproof(ck)<<"\n";
         std::cout << "proof fail: HDproof mismatch\n";
         return 0;
     }
@@ -184,6 +184,7 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         std::cout << "proof fail: timestamp out of range\n";
         return 0;
     }
+    std::cout<<"timec timep: "<<timec<<" "<<timep<<"\n";
     if (ck.target_i != crt.target_i) {
         std::cout << "proof fail: target_i mismatch\n";
         return 0;
@@ -216,6 +217,7 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         std::cout << "proof fail: coinbase field count != 6\n";
         return 0;
     }
+    std::cout<<"i: "<<i<<"\n";
     ck_s.retriv_b("0Signature", c);
     if (!(((ck_s.retriv_s("0WalletAddress") == addr.node1_addr) ||
            (ck_s.retriv_s("0WalletAddress") == addr.node2_addr) ||
@@ -228,6 +230,7 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         std::cout << "proof fail: coinbase condition invalid\n";
         return 0;
     }
+    std::cout<<"im reading here\n";
     unsigned char merkleroot[32];
     botan::hash_to_char(botan::merkle_tree(bd_p,(txnum / 267)), merkleroot);
     if (0 != std::memcmp(merkleroot, ck.merkle_root, 32)) {
@@ -244,6 +247,7 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
             return 0;
         }
     }
+    std::cout<<"im reading here\n";
     std::vector<std::string> in_id; //한 블록에서 같은 UTXO를 2번이상 사용하면 검증 실패
     for (int i = fst; i <= lst; i++) {
         for (int j = 0; j < in_id.size(); j++) {
@@ -254,11 +258,13 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         }
         in_id.push_back(ck_s.retriv_s(tstr(i) + "InputUtxoId"));
     }
+    for(int i=0;i<in_id.size();i++){
+        std::cout<<"in_id["<<i<<"]: "<<in_id[i]<<"\n";
+    }
     for (int i = fst; i <= lst; i++) { //각 거래에서 utxo값이 거래 값+수수료 보다 적으면 검증 실패
         for (int j = 0; j < utxo_ls.size(); j++) {
             if (utxo_ls[j]->UTXO_ID == ck_s.retriv_s(tstr(i) + "InputUtxoId")) {
-                if (utxo_ls[j]->value <
-                    (ck_s.retriv_i(tstr(i) + "Value") + ck_s.retriv_i(tstr(i) + "Commission"))) {
+                if (utxo_ls[j]->value <(ck_s.retriv_i(tstr(i) + "Value") + ck_s.retriv_i(tstr(i) + "Commission"))) {
                     std::cout << "proof fail: insufficient UTXO value at tx " << i << "\n";
                     return 0;
                 }
@@ -289,7 +295,7 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
             return 0;
         }
     }
-
+    std::cout<<"im reading here\n";
     return 1;
 }
 
