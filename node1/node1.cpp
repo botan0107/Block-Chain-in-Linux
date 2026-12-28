@@ -170,8 +170,10 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     ck.init();
     if (backup_hash != botan::HDproof(ck)) 
         return 0;
-    if (std::memcmp(crt.prev_hash, ck.prev_hash, 32) != 0)  //이전해시
+    if (std::memcmp(crt.prev_hash, ck.prev_hash, 32) != 0){  //이전해시
+        std::cout<<"prev_hash identify fail\n";
         return 0;
+    }
     unsigned int timec = time(nullptr);
     unsigned int timep;
     timep=(static_cast<unsigned int>(ck.timestamp[3]) << 24)|(static_cast<unsigned int>(ck.timestamp[2]) << 16)|(static_cast<unsigned int>(ck.timestamp[1]) << 8)|(static_cast<unsigned int>(ck.timestamp[0]));
