@@ -332,11 +332,9 @@ int main() {
     int first = 1;
     int plus=0;
     while (1) {
-        std::cout<<"while top\n";
         int tr = 0;
         std::string hd = "";
         std::string bd = "";
-        std::cout<<"tx num needed: "<<plus+2<<"\n";
         usleep(100000);
         std::string p = "";
         p = get_cnt();
@@ -388,6 +386,7 @@ int main() {
             }
             if (tx_num < 2+plus)
                 continue;
+            std::cout<<"tx num needed: "<<plus+2<<"\n";
             header.init_timestamp(std::time(nullptr));
             tmp = botan::merkle_tree(st.dt, tx_num);
             botan::hash_to_char(tmp, header.merkle_root);
