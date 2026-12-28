@@ -168,7 +168,7 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
     ck.hash = ck_s.retriv_s("hash");
     std::string backup_hash = ck.hash;
     ck.init();
-    if (backup_hash != botan::HDproof(ck)) 
+    if (backup_hash != botan::HDproof(ck)) {
         std::cout<<"backup_hash: "<<backup_hash<<"\nHDproof return hash: "<<botan::HDproof(ck)<<"\n";
         std::cout << "proof fail: HDproof mismatch\n";
         return 0;
