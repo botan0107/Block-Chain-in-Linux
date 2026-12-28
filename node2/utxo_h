@@ -1,0 +1,70 @@
+
+utxo_ls[0] -> address: 941d41d8
+utxo_ls[0] -> value: 600
+utxo_ls[0] -> UTXO_ID: 183d37f7
+utxo_ls[0] -> IN_UTXO_ID: 625c1510
+
+utxo_ls[1] -> address: 941d41d8
+utxo_ls[1] -> value: 300
+utxo_ls[1] -> UTXO_ID: 723c3b84
+utxo_ls[1] -> IN_UTXO_ID: 625c1510
+
+utxo_ls[2] -> address: 941d41d8
+utxo_ls[2] -> value: 110
+utxo_ls[2] -> UTXO_ID: 5b6cc5a0
+utxo_ls[2] -> IN_UTXO_ID: coinbase
+
+utxo_ls[0] -> address: 941d41d8
+utxo_ls[0] -> value: 110
+utxo_ls[0] -> UTXO_ID: 5b6cc5a0
+utxo_ls[0] -> IN_UTXO_ID: coinbase
+
+utxo_ls[1] -> address: 6f2fa64f
+utxo_ls[1] -> value: 110
+utxo_ls[1] -> UTXO_ID: 1f495522
+utxo_ls[1] -> IN_UTXO_ID: d6089bc8
+
+utxo_ls[2] -> address: 8b75d19b
+utxo_ls[2] -> value: 20
+utxo_ls[2] -> UTXO_ID: d3c9f81a
+utxo_ls[2] -> IN_UTXO_ID: coinbase
+
+utxo_ls[3] -> address: 7c2fff56
+utxo_ls[3] -> value: 200
+utxo_ls[3] -> UTXO_ID: 064bde64
+utxo_ls[3] -> IN_UTXO_ID: 723c3b84
+
+utxo_ls[4] -> address: 941d41d8
+utxo_ls[4] -> value: 90
+utxo_ls[4] -> UTXO_ID: 1a992884
+utxo_ls[4] -> IN_UTXO_ID: 723c3b84
+
+utxo_ls[0] -> address: 6f2fa64f
+utxo_ls[0] -> value: 110
+utxo_ls[0] -> UTXO_ID: 1f495522
+utxo_ls[0] -> IN_UTXO_ID: d6089bc8
+
+utxo_ls[1] -> address: 7c2fff56
+utxo_ls[1] -> value: 200
+utxo_ls[1] -> UTXO_ID: 064bde64
+utxo_ls[1] -> IN_UTXO_ID: 723c3b84
+
+utxo_ls[2] -> address: 941d41d8
+utxo_ls[2] -> value: 90
+utxo_ls[2] -> UTXO_ID: 1a992884
+utxo_ls[2] -> IN_UTXO_ID: 723c3b84
+
+utxo_ls[3] -> address: 8b75d19b
+utxo_ls[3] -> value: 500
+utxo_ls[3] -> UTXO_ID: 5a4a836f
+utxo_ls[3] -> IN_UTXO_ID: 183d37f7
+
+utxo_ls[4] -> address: 8b75d19b
+utxo_ls[4] -> value: 25
+utxo_ls[4] -> UTXO_ID: 0b94aa03
+utxo_ls[4] -> IN_UTXO_ID: coinbase
+
+utxo_ls[5] -> address: 941d41d8
+utxo_ls[5] -> value: 10
+utxo_ls[5] -> UTXO_ID: c851dc8e
+utxo_ls[5] -> IN_UTXO_ID: d3c9f81a
