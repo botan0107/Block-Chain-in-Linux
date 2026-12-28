@@ -338,9 +338,9 @@ int main() {
         usleep(100000);
         std::string p = "";
         p = get_cnt();
-        std::cout<<"get_cnt(): "<<p<<"\n";
         if (p == "")
             continue;
+        std::cout<<"get_cnt(): "<<p<<"\n";
         char port = p[0];
         if (port == '!') {
             std::stringstream mac(p);
