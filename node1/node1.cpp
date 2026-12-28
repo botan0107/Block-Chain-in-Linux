@@ -267,7 +267,6 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
         if (!("Verified OK" == std::string(reinterpret_cast<const char *>(buffer), 11))) 
             return 0;
     }
-    std::cout<<"im reading here\n";
     return 1;
 }
 
@@ -404,7 +403,7 @@ int main() {
             botan::framing(ifid, addr.node2_mac, addr.node1_mac, payload);
             botan::framing(ifid, addr.node3_mac, addr.node1_mac, payload);
             botan::framing(ifid, addr.node4_mac, addr.node1_mac, payload);
-            // botan::hash_to_char(header.hash, header.prev_hash); //임시로 해놓음 proof테스트하려
+            botan::hash_to_char(header.hash, header.prev_hash);
             std::stringstream str(st.dt);
             std::string sstr;
             std::vector<std::string> TX_ls;
@@ -426,15 +425,6 @@ int main() {
             std::cout<<"\nTX_ls: \n";
             for(int i=0;i<TX_ls.size();i++){
                 std::cout<<TX_ls[i]<<"\n";
-            }
-            std::cout<<"\nhere proof test\n";
-            if(proof(bcast.dt,st.dt, header)){
-                std::cout<<"proof succeed\n";
-                exit(0);
-            }
-            else{
-                std::cout<<"proof fail\n";
-                exit(0);
             }
             payload = header.hash.substr(0, 8) + " ";
             std::cout<<"locat payload: "<<payload<<"\n";
@@ -499,7 +489,8 @@ int main() {
             bcast.dt = "";
             st.dt = "";
             first = 1;
-            plus++;
+            if(plus!=1)
+                plus++;
             continue;
         }
         else {
@@ -508,9 +499,10 @@ int main() {
                 hd = has_recv();
                 if (hd != "") {
                 bd = get_block_body(hd.substr(5, 8));
-                if(proof(hd, bd, header))
-                    std::cout<<"(else)goto executed\n";
-                    goto External_Block_proof;
+                    if(proof(hd, bd, header)){
+                        std::cout<<"(else)goto executed\n";
+                        goto External_Block_proof;
+                    }
                 }
                 continue;
             }
@@ -637,6 +629,7 @@ int main() {
         bcast.dt = "";
         st.dt = "";
         first = 1;
-        plus++;
+        if(plus!=1)
+            plus++;
     }
 }
