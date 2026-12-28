@@ -7,27 +7,12 @@
 #include <cstring>
 #include <fstream>
 #include <cstdio>
+#include "../SHA256"
 
 namespace botan{
-std::string sha256(std::string str){
-	std::string cmd="printf \""+str+"\" | openssl dgst -sha256";
-    FILE * f=popen(cmd.c_str(),"r");
-	char buffer[100];
-	fgets(buffer,sizeof(buffer),f);
-	pclose(f);
-	return std::string(buffer+17,64);
-}
-std::string sha32(std::string str){
-	std::string cmd="printf \""+str+"\" | openssl dgst -sha256";
-	FILE * f=popen(cmd.c_str(),"r");
-	char buffer[100];
-	fgets(buffer,sizeof(buffer),f);
-	pclose(f);
-	return std::string(buffer+17,64).substr(0,8);
-}
 class Header{
 public:
-	std::string hash;
+	unsigned char hash[32];
 	unsigned char version[4]={0};
 	unsigned char prev_hash[32]={0};
 	unsigned char merkle_root[32];
@@ -67,80 +52,52 @@ public:
 void operator|(Header& other, int idx) {
     other.nonce[idx] += 1;
 }
-std::string HDproof(Header& other){
-	std::string hash_;
-	std::ofstream out("Header.bin",std::ios::binary);	
-	out.seekp(0, std::ios::beg);
-	out.write(reinterpret_cast<const char*>(other.header_b),80);
-	out.flush();
-	FILE * f=popen("openssl dgst -sha256 Header.bin","r");
-	char buffer[100];
-	fgets(buffer,sizeof(buffer),f);
-	pclose(f);
-	hash_=std::string(buffer+22,64);
-	hash_=sha256(hash_);
-	std::string tmp=hash_.substr(0,8);
-	unsigned long tmp2=std::stoul(tmp,nullptr,16);
-	if(other.target_i>=tmp2){
-		other.hash=hash_;
-		return hash_;
-	}
-	else{
-		return "";
-	}
-	
-}
-std::string solve(Header& other){
+void solve(Header& other){
 	std::string hash_;
 	std::ofstream out("Header.bin",std::ios::binary);
 	int i=0;
 	int j=0;//처음에는 nonce올리지 않기위함
 	while(1){
-	std::cout<<"\r"<<std::hex<<static_cast<int>(other.nonce[0])<<" "<<static_cast<int>(other.nonce[1])<<" "<<static_cast<int>(other.nonce[2])<<" "<<static_cast<int>(other.nonce[3])<<std::flush;
-	i=0;
-	for(unsigned char c:other.nonce){
-		if(j==0){
-			j++;
-			break;
+		i=0;
+		for(unsigned char c:other.nonce){
+			if(j==0){
+				j++;
+				break;
+			}
+			if(c==0xff){
+				other.nonce[i]=0;
+				i++;
+				continue;
+			}
+			else{
+				other|i; //nonce수정객체 | nonce인덱스
+				break;
+			}
+			
 		}
-		if(c==0xff){
-			other.nonce[i]=0;
-			i++;
-			continue;
+		other.init();
+		sha256(other.header_b,80,other.hash);
+		sha256(other.hash,32,other.hash);
+		int flg=0;
+		unsigned int a=(static_cast<unsigned int>(other.hash[3]) << 24)|(static_cast<unsigned int>(other.hash[2]) << 16)|(static_cast<unsigned int>(other.hash[1]) << 8)|(static_cast<unsigned int>(other.hash[0]));
+		if(other.target_i>=a){
+			flg=1;
+		}
+		if(flg){
+			other.init();
+			break;		
 		}
 		else{
-			other|i; //nonce수정객체 | nonce인덱스
-			break;
+			if(other.nonce[0]==0xff&&other.nonce[1]==0xff&&other.nonce[2]==0xff&&other.nonce[3]==0xff){ //다 돌아도 몾찾은 경우 
+				other.nonce[0]=0;
+				other.nonce[1]=0;
+				other.nonce[2]=0;
+				other.nonce[3]=0;
+				other.init_timestamp(std::time(nullptr));
+				other.init();	
+				j=0;
+			}
 		}
-		
-	}
-	other.init();
-	out.seekp(0, std::ios::beg);
-	out.write(reinterpret_cast<const char*>(other.header_b),80);
-	out.flush();
-    FILE * f=popen("openssl dgst -sha256 Header.bin","r");
-	char buffer[100];
-	fgets(buffer,sizeof(buffer),f);
-	pclose(f);
-	hash_=std::string(buffer+22,64);
-	hash_=sha256(hash_);
-	std::string tmp=hash_.substr(0,8);
-	unsigned long tmp2=std::stoul(tmp,nullptr,16);
-	if(other.target_i>=tmp2){
-		other.hash=hash_;
-		return hash_;
-	}
-	else{
-		if(other.nonce[0]==0xff&&other.nonce[1]==0xff&&other.nonce[2]==0xff&&other.nonce[3]==0xff){ //다 돌아도 몾찾은 경우 
-			other.nonce[0]=0;
-			other.nonce[1]=0;
-			other.nonce[2]=0;
-			other.nonce[3]=0;
-			other.init_timestamp(std::time(nullptr));
-			other.init();	
-			j=0;
-		}
-	}
 	}
 }
 std::string merkle_tree(std::string dt_,int num){
@@ -158,9 +115,9 @@ std::string merkle_tree(std::string dt_,int num){
         TX.push_back(tmp2);
         tmp2="";
 	}
-	int j=TX.size()/2;
+	int j=TX.size()/2;               						//여기부터 나중에 하면됨
 	for(int i=0;i<TX.size();i++)
-		TX[i]=sha256(TX[i]);
+		TX[i]=sha256(static_cast<unsigned char>(TX[i]),TX[i].size());
 	while(TX.size()!=1){
 		if((TX.size()%2)!=0){ //odd
 			TX.push_back(TX[TX.size()-1]);
