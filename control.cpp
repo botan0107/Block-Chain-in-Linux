@@ -78,10 +78,6 @@ int main(){
 	std::ifstream pb("./node1/pub",std::ios::binary);
 	pb.read(reinterpret_cast<char*>(pb_), 451);
  	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase",pb_,0)); //input utxo id가 coinbase면 서명검증X
-	std::ofstream utxo_his_out("utxo_history"); ///////////////////utxo를 쓸 때 소유주의 개인키로 서명해서 넣어야하는데 소유주 누구인지 알기위해서 만듦 첫 소유주는 node1
-	utxo_his_out>>"621cebc5\n./node1/\n";
-	utxo_his_out.flush();
-	std::ifstream utxo_his_in("utxo_history");
 	while(1){
 		std::cout<<"UTXOset: 1\nmakeTransaction: 2\nBlockchainStatus: 3\n";
 		std::cout<<"enter: ";
@@ -130,12 +126,12 @@ int main(){
 						break;
 				}
 				st.add_str(std::to_string(idx)+"InputUtxoId",tmp);
-				std::string his;
-				while(utxo_his_in>>his){
-					if(st.retriv_s(std::to_string(idx)+"InputUtxoId")==his)
-						break;
-				}
-				utxo_his_in>>his;
+				int wh;
+				for(int j=0;j<utxo_ls.size();j++){
+					if(utxo_ls[j]->UTXO_ID==st.retriv_s(std::to_string(idx)+"InputUtxoId")){
+						wh=j;
+					}
+				} //////////////////////////////여기부터
 				std::string cmd="printf "+ st.retriv_s(std::to_string(idx)+"UtxoId") +" | openssl dgst -sign "+his+"prv > "+his+"sig"; 
 				system(cmd.c_str());
 				std::ifstream in2(his+"sig", std::ios::binary);
