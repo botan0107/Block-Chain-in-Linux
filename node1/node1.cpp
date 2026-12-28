@@ -369,7 +369,7 @@ int main() {
             hd = has_recv();
             if (hd != "") {
                 std::cout<<"has_recv() executed\n";
-                bd = get_block_body(hd.substr(5, 8));
+                bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
                     std::cout<<"goto executed\n";
                     goto External_Block_proof;
@@ -386,7 +386,7 @@ int main() {
             hd = has_recv();
             if (hd != "") {
                 std::cout<<"has_recv() executed\n";
-                bd = get_block_body(hd.substr(5, 8));
+                bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
                     std::cout<<"goto executed\n";
                     goto External_Block_proof;
@@ -399,7 +399,7 @@ int main() {
             hd = has_recv();
             if (hd != "") {
                 std::cout<<"has_recv() executed\n";
-                bd = get_block_body(hd.substr(5, 8));
+                bd = get_block_body("#"+hd.substr(5, 8));
                 if(proof(hd, bd, header)){
                     std::cout<<"goto executed\n";
                     goto External_Block_proof;
@@ -517,7 +517,7 @@ int main() {
                 std::cout<<"(else)has_recv() executed\n";
                 hd = has_recv();
                 if (hd != "") {
-                bd = get_block_body(hd.substr(5, 8));
+                bd = get_block_body("#"+hd.substr(5, 8));
                 std::cout<<"(else)body: "<<bd<<"\n";
                     if(proof(hd, bd, header)){
                         std::cout<<"(else)goto executed\n";
@@ -579,7 +579,7 @@ int main() {
             }
         }
 
-        payload = (h.retriv_s("hash")).substr(0, 8) + " ";
+        payload = "#"+(h.retriv_s("hash")).substr(0, 8) + " ";
         std::cout<<"external block payload: "<<payload<<"\n";
         for (int i = 0; i < TX_ls.size(); i++) {
             botan::framing(ifid, addr.node2_mac, addr.node1_mac, payload + TX_ls[i]);
