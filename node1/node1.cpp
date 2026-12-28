@@ -497,6 +497,7 @@ int main() {
                 utxo_his<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
                 utxo_his<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
             }
+            utxo_his.flush();
             bcast.dt = "";
             st.dt = "";
             first = 1;
@@ -638,6 +639,7 @@ int main() {
             utxo_his<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
             utxo_his<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
         }
+        utxo_his.flush();
         sleep(5);
         bcast.dt = "";
         st.dt = "";
