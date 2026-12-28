@@ -462,6 +462,7 @@ int main() {
                     utxo_ls.push_back(new UTXO(addr.node2_addr, total_cms + 10,"coinbase", pb_, i)); //채굴자가 노드 본인이여서 본인 공개키 넣음
                 }
             }
+            std::cout<<"node2 utxoset\n";
             for(int i=0;i<utxo_ls.size();i++){
                 utxo_his<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
                 utxo_his<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
@@ -490,6 +491,7 @@ int main() {
             exit(0);
         }
         External_Block_proof:
+        std::cout<<"node2 external\n";
         first=1;
         strt h;
         h.dt = hd;
@@ -592,6 +594,7 @@ int main() {
                 utxo_ls.push_back(new UTXO(b.retriv_s("0WalletAddress"),total_cms + 10, "coinbase", pb_, i));
             }
         }
+        std::cout<<"node2 utxoset\n";
         for(int i=0;i<utxo_ls.size();i++){
                 utxo_his<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
                 utxo_his<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
