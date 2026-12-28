@@ -476,6 +476,7 @@ int main() {
                 int j1 = 0;
                 for (int j = 0; j < utxo_ls.size(); j++) {
                     if (utxo_ls[j]->UTXO_ID == st.retriv_s(tstr(i) + "InputUtxoId")) {
+                        std::cout<<"local balance calculation, TX value: "<<st.retriv_i(tstr(i) + "Value")<<" TX Commission: "<<st.retriv_i(tstr(i) + "Commission")<<"\n";
                         balance = utxo_ls[j]->value -(st.retriv_i(tstr(i) + "Value") + st.retriv_i(tstr(i) + "Commission")); //utxo값 - 출력값+수수료 = 잔금
                         j1 = j;
                         break;
@@ -507,6 +508,7 @@ int main() {
             for(int i=0;utxo_ls.size();i++){
                 std::cout<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
                 std::cout<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
+                std::cout<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
                 std::cout<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID;
             }
             bcast.dt = "";
@@ -612,8 +614,7 @@ int main() {
             int j1 = 0;
             for (int j = 0; j < utxo_ls.size(); j++) {
                 if (utxo_ls[j]->UTXO_ID == b.retriv_s(tstr(i) + "InputUtxoId")) {
-                    balance = utxo_ls[j]->value -
-                              (b.retriv_i(tstr(i) + "Value") + b.retriv_i(tstr(i) + "Commission")); //utxo값 - 출력값+수수료 = 잔금
+                    balance = utxo_ls[j]->value -(b.retriv_i(tstr(i) + "Value") + b.retriv_i(tstr(i) + "Commission")); //utxo값 - 출력값+수수료 = 잔금
                     j1 = j;
                     break;
                 }
@@ -645,6 +646,7 @@ int main() {
         for(int i=0;utxo_ls.size();i++){
             std::cout<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
             std::cout<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
+            std::cout<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
             std::cout<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID;
         }
         bcast.dt = "";
