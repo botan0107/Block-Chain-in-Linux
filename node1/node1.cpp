@@ -212,7 +212,9 @@ int proof(std::string hd_p, std::string bd_p, botan::Header crt) {
             i++;
     }
     if (i != 6) {
+        std::cout<<"coinbase format fail\n";
         return 0;
+    }
     ck_s.retriv_b("0Signature", c);
     if (!(((ck_s.retriv_s("0WalletAddress") == addr.node1_addr) ||
            (ck_s.retriv_s("0WalletAddress") == addr.node2_addr) ||
