@@ -116,21 +116,23 @@ int main(){
 				std::cin>> tmp;
 				st.add_int(std::to_string(idx)+"Value",std::stoi(tmp));
 				st.add_str(std::to_string(idx)+"UtxoId", sha32(st.retriv_s(std::to_string(idx) + "WalletAddress") + std::to_string(st.retriv_i(std::to_string(idx) + "Value"))+std::to_string(idx)));
-				int flg=0;
-				while(1){
-					std::cout<<"InputUtxoId: ";
-					std::cin>>tmp;
-					for(int j=0;j<utxo_ls.size();j++){
-						if(utxo_ls[j]->UTXO_ID==tmp){
-							flg=1;
-							break;
-						}
-					}
-					if(flg!=1)
-						std::cout<<"no such utxo id, enter again\n";
-					else
-						break;
-				}
+				// int flg=0;
+				// while(1){
+				// 	std::cout<<"InputUtxoId: ";
+				// 	std::cin>>tmp;
+				// 	for(int j=0;j<utxo_ls.size();j++){
+				// 		if(utxo_ls[j]->UTXO_ID==tmp){
+				// 			flg=1;
+				// 			break;
+				// 		}
+				// 	}
+				// 	if(flg!=1)
+				// 		std::cout<<"no such utxo id, enter again\n";
+				// 	else
+				// 		break;
+				// }
+				std::cout<<"InputUtxoId: ";
+				std::cin>>tmp;
 				st.add_str(std::to_string(idx)+"InputUtxoId",tmp);
 				int ind;
 				for(int j=0;j<utxo_ls.size();j++){
