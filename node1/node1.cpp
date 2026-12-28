@@ -509,7 +509,7 @@ int main() {
                 std::cout<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
                 std::cout<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
                 std::cout<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
-                std::cout<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID;
+                std::cout<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
             }
             bcast.dt = "";
             st.dt = "";
@@ -647,7 +647,7 @@ int main() {
             std::cout<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
             std::cout<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
             std::cout<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
-            std::cout<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID;
+            std::cout<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
         }
         bcast.dt = "";
         st.dt = "";
