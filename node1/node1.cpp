@@ -449,7 +449,7 @@ int main() {
                     TX_ls[j]+=sstr+" ";        
                 }
             }
-            std::cout<<"\nTX_ls: \n":
+            std::cout<<"\nTX_ls: \n";
             for(int i=0;i<TX_ls.size();i++){
                 std::cout<<TX_ls[i]<<"\n";
             }
