@@ -88,6 +88,7 @@ int main(){
 	std::ifstream pb("./node1/pub",std::ios::binary);
 	pb.read(reinterpret_cast<char*>(pb_), 451);
  	utxo_ls.push_back(new UTXO(Get_addr(1),1000,"coinbase",pb_,0)); //input utxo id가 coinbase면 서명검증X
+	std::cout<<utxo_ls[0]->UTXO_ID<<"\n";
 	while(1){
 		std::cout<<"UTXOset: 1\nmakeTransaction: 2\nBlockchainStatus: 3\n";
 		std::cout<<"enter: ";
