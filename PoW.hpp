@@ -68,6 +68,26 @@ void operator|(Header& other, int idx) {
     other.nonce[idx] += 1;
 }
 std::string HDproof(Header& other){
+	std::string hash_;
+	std::ofstream out("Header.bin",std::ios::binary);	
+	out.seekp(0, std::ios::beg);
+	out.write(reinterpret_cast<const char*>(other.header_b),80);
+	out.flush();
+	FILE * f=popen("openssl dgst -sha256 Header.bin","r");
+	char buffer[100];
+	fgets(buffer,sizeof(buffer),f);
+	pclose(f);
+	hash_=std::string(buffer+22,64);
+	hash_=sha256(hash_);
+	std::string tmp=hash_.substr(0,8);
+	unsigned long tmp2=std::stoul(tmp,nullptr,16);
+	if(other.target_i>=tmp2){
+		other.hash=hash_;
+		return hash_;
+	}
+	else{
+		return "";
+	}
 	
 }
 std::string solve(Header& other){
@@ -96,7 +116,7 @@ std::string solve(Header& other){
 	}
 	other.init();
 	out.seekp(0, std::ios::beg);
-	out.write(reinterpret_cast<const char*>(other.header_b),sizeof(other.header_b));
+	out.write(reinterpret_cast<const char*>(other.header_b),80);
 	out.flush();
     FILE * f=popen("openssl dgst -sha256 Header.bin","r");
 	char buffer[100];
