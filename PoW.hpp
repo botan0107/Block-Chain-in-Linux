@@ -67,6 +67,9 @@ public:
 void operator|(Header& other, int idx) {
     other.nonce[idx] += 1;
 }
+std::string HDproof(Header& other){
+	
+}
 std::string solve(Header& other){
 	std::string hash_;
 	std::ofstream out("Header.bin",std::ios::binary);
