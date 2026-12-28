@@ -20,7 +20,7 @@ bool Is_int(std::string tmp) {
         return true;
     }
 }
-
+std::ofstream utxo_his("utxo_h");
 std::string tstr(int a) {
     return std::to_string(a);
 }
@@ -633,10 +633,10 @@ int main() {
         }
         std::cout<<"external block final utxoset: \n";
         for(int i=0;i<utxo_ls.size();i++){
-            std::cout<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
-            std::cout<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
-            std::cout<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
-            std::cout<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
+            utxo_his<<"\nutxo_ls["<<i<<"] -> address: "<<utxo_ls[i]->address;
+            utxo_his<<"\nutxo_ls["<<i<<"] -> value: "<<utxo_ls[i]->value;
+            utxo_his<<"\nutxo_ls["<<i<<"] -> UTXO_ID: "<<utxo_ls[i]->UTXO_ID;
+            utxo_his<<"\nutxo_ls["<<i<<"] -> IN_UTXO_ID: "<<utxo_ls[i]->IN_UTXO_ID<<"\n";
         }
         sleep(5);
         bcast.dt = "";
